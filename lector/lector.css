@@ -148,8 +148,8 @@
   .lec-pie :is(.lec-menos, .lec-mas), .lec-modos span { display: none; } .lec-pie i { margin: 0 5px; } .lec-marco { margin-block: 8px 64px; }
 }
 /* En el móvil, descargar va en la información */
-@media (min-width: 641px) { .lec-info .lec-bajar-info { display: none; } }
-@media (max-width: 640px) { .lec-barra:has(.lec-a-info) .lec-bajar { display: none; } }
+@media (min-width: 641px) { .lec-info .lec-bajar-info, .lec-info .lec-imprimir-info { display: none; } }
+@media (max-width: 640px) { .lec-barra:has(.lec-a-info) :is(.lec-bajar, .lec-imprimir) { display: none; } }
 @media (max-width: 400px) { .lec-ampliar { display: none; } }
 
 /* El número de cada página mientras se dibuja, en la lectura continua */

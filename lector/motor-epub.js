@@ -11,6 +11,14 @@ const nuevo = (clase) => { const d = document.createElement('div'); d.className 
 const entre = (a, x, b) => Math.max(a, Math.min(b, x));
 const espera = (ms) => new Promise((ya) => setTimeout(ya, ms));
 
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+// El papel: letra corriente en negro sobre blanco, márgenes de libro y cada capítulo en su página. Los estilos del libro van detrás y mandan
+const IMPRESO = `@page { margin: 20mm 18mm; } html { background: #fff; color: #000; }
+body { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 11pt; line-height: 1.5; }
+.lec-capitulo + .lec-capitulo { break-before: page; } h1, h2, h3, h4, h5, h6 { break-after: avoid; }
+img { max-width: 100%; height: auto; break-inside: avoid; } svg { max-width: 100%; } a { color: inherit; }
+`;
+
 const EPUB = { tipo: 'epub', mime: 'application/epub+zip', abrir: abrirLibro };
 
 // «formato» deja leer con él otros textos que se amoldan a la pantalla (motor-md.js): dice cómo se abre el libro
@@ -442,6 +450,19 @@ export default function motorEpub(casa, formato = EPUB) {
     estado: () => ({ p: `${punto.c + 1}.${punto.o}`, m: modo, z }),
     informe: async () => ({ autoria: libro.autor, lengua: libro.lengua, bytes: bytes.byteLength, ...(hojas ? { paginas: hojas.length } : { capitulos: libro.indice.length || N() }) }),
     datos: async () => new Blob([bytes], { type: formato.mime }),
+    // Para imprimir (imprimir.js): los capítulos seguidos, cada uno en su página, con los estilos del libro detrás de los nuestros
+    async paraImprimir({ avance, sigue }) {
+      const suyo = libro, estilos = new Set(), partes = [];
+      for (let i = 0; i < N(); i++) {
+        if (!sigue() || suyo !== libro) throw new Error('cancelado');
+        avance(Math.round(i / N() * 100));
+        const { doc } = await libro.capitulo(i), b = doc.body, css = doc.head.querySelector('style')?.textContent;
+        if (css) estilos.add(css);
+        const mas = ['dir', 'lang'].filter((a) => b.hasAttribute(a)).map((a) => ` ${a}="${esc(b.getAttribute(a))}"`).join('');
+        partes.push(`<section class="lec-capitulo ${esc(b.className || '')}"${mas}>${b.innerHTML}</section>`);
+      }
+      return { cuerpo: partes.join(''), estilo: IMPRESO + [...estilos].join('\n'), soltar: () => {} };
+    },
     ladoIzquierdo: (x) => { const r = mesa.getBoundingClientRect(); return x < r.left + r.width * (dos ? .5 : 1 / 3); },
   };
   function yaPasada(x) {

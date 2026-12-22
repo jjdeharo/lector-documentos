@@ -11,8 +11,9 @@
 import { svg } from './iconos.js';
 import { TEXTOS } from './textos.js';
 import { buscadorDeSerie } from './texto.js';
+import { imprimir } from './imprimir.js';
 
-export const VERSION = '1.2.1';
+export const VERSION = '1.3.0';
 const MOTORES = { pdf: () => import('./motor-pdf.js'), epub: () => import('./motor-epub.js'), md: () => import('./motor-md.js') };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -40,7 +41,7 @@ export function crearLector(opciones = {}) {
     modo: 'libro',            // 'libro' o 'seguida', la primera vez
     imagenesEnColor: true,    // en la página oscura
     rueda: 'pasa',            // en el modo libro, la rueda del ratón 'pasa' la página o 'amplia'
-    botones: {},              // { indice, info, buscar, aspecto, descargar, ampliar }: false para quitarlo
+    botones: {},              // { indice, info, buscar, aspecto, imprimir, descargar, ampliar }: false para quitarlo
     volver: null,             // { texto, titulo, alPulsar }: un botón más, al principio de la barra
     buscador: buscadorDeSerie,
     recordar: false,          // guardar en este navegador por dónde se va (true o el nombre con que se guarda)
@@ -82,6 +83,7 @@ export function crearLector(opciones = {}) {
       ${boton('lec-acierto-ant', 'izq', 'acierto_ant', '', ' hidden')}${boton('lec-acierto-sig', 'der', 'acierto_sig', '', ' hidden')}</div>
     ${boton('lec-a-buscar', 'buscar', 'buscar', '', ' aria-expanded="false"')}` : ''}
     ${hay('aspecto') ? boton('lec-a-aspecto', 'aspecto', 'aspecto_t', 'aspecto', ' aria-expanded="false"') : ''}
+    ${hay('imprimir') ? boton('lec-imprimir', 'imprimir', 'imprimir') : ''}
     ${hay('descargar') ? boton('lec-bajar', 'bajar', 'bajar') : ''}
     ${hay('ampliar') ? boton('lec-ampliar', 'ampliar', 'ampliar') : ''}
     ${boton('lec-cerrar', 'cerrar', 'cerrar')}
@@ -356,9 +358,11 @@ export function crearLector(opciones = {}) {
         ['paginas', x.paginas || ''], ['capitulos', x.capitulos || ''], ['tamano', bytes ? esc(peso(bytes)) : ''], ['idioma', idioma ? esc(nombreLengua(idioma)) : ''],
         ['licencia', !licencia ? '' : licencia.url ? `<a href="${esc(licencia.url)}" target="_blank" rel="noopener license">${esc(licencia.texto)}</a>` : esc(licencia.texto)]];
       p.innerHTML = `<h3${d.lengua ? ` lang="${esc(d.lengua)}"` : ''}>${esc($('#lector-titulo').textContent)}</h3><dl>${filas.filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(T(k))}</dt><dd>${v}</dd></div>`).join('')}</dl>
-        <div class="lec-info-botones">${hay('descargar') ? `<button type="button" class="lec-bajar-info">${svg('bajar')}<span>${esc(T('bajar'))}</span></button>` : ''}${d.enlace ? `<button type="button" class="lec-copiar">${svg('copiar')}<span role="status">${esc(T('copiar'))}</span></button>` : ''}</div>`;
+        <div class="lec-info-botones">${hay('imprimir') ? `<button type="button" class="lec-imprimir-info">${svg('imprimir')}<span>${esc(T('imprimir'))}</span></button>` : ''}${hay('descargar') ? `<button type="button" class="lec-bajar-info">${svg('bajar')}<span>${esc(T('bajar'))}</span></button>` : ''}${d.enlace ? `<button type="button" class="lec-copiar">${svg('copiar')}<span role="status">${esc(T('copiar'))}</span></button>` : ''}</div>`;
       const bajar = p.querySelector('.lec-bajar-info'), copiar = p.querySelector('.lec-copiar');
       if (bajar) bajar.onclick = () => $('.lec-bajar').click();
+      const papel = p.querySelector('.lec-imprimir-info');
+      if (papel) papel.onclick = () => { verInfo(false); $('.lec-imprimir').click(); };
       if (copiar) copiar.onclick = async () => { const bien = await alPortapapeles(d.enlace); copiar.lastChild.textContent = bien ? T('copiado') : d.enlace; setTimeout(() => { copiar.lastChild.textContent = T('copiar'); }, bien ? 1800 : 15000); };
     }
     desplegar(p, b, true); p.focus({ preventScroll: true });
@@ -519,6 +523,18 @@ export function crearLector(opciones = {}) {
       if (num.value !== '' && n >= +num.min && n <= total) { if (n !== numero) motor.ir(motor.porPaginas ? n : n + '%'); } else num.value = numero;
     };
     num.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); num.onchange(); caja().focus({ preventScroll: true }); } };
+    // Imprimir: se prepara la página de papel (imprimir.js) y se dice cuánto falta. Cerrar el lector o abrir otro documento lo para
+    al('.lec-imprimir', async () => {
+      const b = $('.lec-imprimir'), suyo = motor;
+      if (!listo || b.getAttribute('aria-disabled')) return;
+      b.setAttribute('aria-disabled', 'true');
+      const sigue = () => motor === suyo && ventana.open;
+      try {
+        await imprimir({ motor, titulo: $('#lector-titulo').textContent, lengua: D.lengua, sigue, avance: (x) => { if (sigue()) avisar(esc(T('preparando', x))); } });
+      } catch (e) { if (sigue()) { avisar(esc(T('no_imprime'))); setTimeout(() => { if (sigue()) avisar(''); }, 4000); return; } }
+      finally { b.removeAttribute('aria-disabled'); }
+      if (sigue()) avisar('');
+    });
     al('.lec-bajar', async () => {
       const b = $('.lec-bajar');
       if (!listo || b.getAttribute('aria-disabled')) return;

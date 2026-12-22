@@ -405,6 +405,31 @@ export default function motorPdf(casa) {
     rotuloDe: (entrada) => String(entrada.p),
     estado: () => ({ p: visibles()[0], m: modo, z, x: parte(mesa.scrollLeft, mesa.scrollWidth, mesa.clientWidth), y: parte(mesa.scrollTop, mesa.scrollHeight, mesa.clientHeight) }),
     datos: async () => new Blob([await doc.getData()], { type: 'application/pdf' }),
+    // Para imprimir (imprimir.js): cada página, una imagen a 150 puntos por pulgada, del tamaño de la página en el papel
+    async paraImprimir({ avance, sigue }) {
+      const suyo = doc, urls = [], hojas = [];
+      let primera = null;
+      try {
+        for (let i = 1; i <= n; i++) {
+          if (!sigue() || suyo !== doc) throw new Error('cancelado');
+          avance(Math.round((i - 1) / n * 100));
+          const pag = await suyo.getPage(i), una = pag.getViewport({ scale: 1 }), vp = pag.getViewport({ scale: 150 / 72 }), c = document.createElement('canvas');
+          c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+          await pag.render({ canvas: c, canvasContext: g, viewport: vp, intent: 'print' }).promise;
+          const b = await new Promise((ya) => c.toBlob(ya, 'image/png'));
+          c.width = c.height = 0; pag.cleanup();
+          urls.push(URL.createObjectURL(b)); primera ??= una;
+          hojas.push(`<div class="hoja" style="width: ${una.width}pt; height: ${una.height}pt"><img src="${urls.at(-1)}" alt=""></div>`);
+        }
+      } catch (e) { urls.forEach((u) => URL.revokeObjectURL(u)); throw e; }
+      return {
+        cuerpo: hojas.join(''), soltar: () => urls.forEach((u) => URL.revokeObjectURL(u)),
+        estilo: `@page { size: ${primera.width}pt ${primera.height}pt; margin: 0; } html, body { margin: 0; padding: 0; background: #fff; }
+          .hoja { overflow: hidden; break-after: page; page-break-after: always; } .hoja:last-child { break-after: auto; page-break-after: auto; }
+          .hoja img { display: block; width: 100%; height: 100%; }`,
+      };
+    },
     forma: () => base.w / base.h,
     async miniatura(num) { return copia(await lienzo(num, 110)); },
     ladoIzquierdo: (x) => (dos ? x < hoja.getBoundingClientRect().left + hoja.offsetWidth / 2 : x < mesa.getBoundingClientRect().left + mesa.clientWidth / 3),

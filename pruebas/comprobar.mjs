@@ -36,6 +36,12 @@ async function probar(nav, movil) {
   const es = (que, si, vio = '') => { if (si) bien++; else { fallos++; console.error(`✗ ${donde}: ${que}${vio === '' ? '' : ` (${typeof vio === 'string' ? vio : JSON.stringify(vio)})`}`); } };
   const bajar = async () => { if (await p.locator('.lec-bajar').isVisible()) return p.locator('.lec-bajar').click(); await p.locator('.lec-a-info').click(); await p.locator('.lec-bajar-info').click(); await p.keyboard.press('Escape'); };
   const formato = async () => { await p.locator('.lec-a-info').click(); await hasta(() => !document.querySelector('.lec-info').hidden); const t = await p.locator('.lec-info').innerText(), sale = await p.evaluate(() => { const r = document.querySelector('.lec-info').getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.bottom > innerHeight; }); await axe('información'); await p.keyboard.press('Escape'); return (sale ? 'se sale ' : '') + t.replace(/\s+/g, ' '); };
+  // Imprimir sin abrir el cuadro: se mira la página de papel que llega a él
+  const imprime = async () => {
+    await p.evaluate(async () => { const m = await import('/lector/imprimir.js'); window.impreso = null; m.ajustes.imprimir = (w) => { const d = w.document; window.impreso = { hojas: d.querySelectorAll('.hoja').length, imagenes: d.images.length, vistas: [...d.images].filter((i) => i.naturalWidth > 0).length, capitulos: d.querySelectorAll('.lec-capitulo').length, formulas: d.querySelectorAll('.lec-formula svg').length, letras: d.body.innerText.length, programas: d.querySelectorAll('script, iframe').length }; }; });
+    if (await p.locator('.lec-imprimir').isVisible()) await p.locator('.lec-imprimir').click(); else { await p.locator('.lec-a-info').click(); await p.locator('.lec-imprimir-info').click(); }
+    await p.waitForFunction(() => window.impreso, null, { timeout: 90000 }); return p.evaluate(() => window.impreso);
+  };
   const lugar = () => p.evaluate(() => L.lugar), listo = () => p.waitForFunction(() => L.lugar && (document.querySelector('.lec-cara canvas') || document.querySelector('.a-la-vista iframe')));
   const quieto = (ms = 350) => p.waitForTimeout(ms);
   const hasta = (f, x) => p.waitForFunction(f, x, { timeout: 5000 }).then(() => true, () => false);
@@ -67,6 +73,8 @@ async function probar(nav, movil) {
       es('PDF: lectura continua', (await lugar()).numero === 4, await lugar());
       const [baja] = await Promise.all([p.waitForEvent('download'), bajar()]);
       es('PDF: se descarga con su nombre', baja.suggestedFilename().endsWith('education-en.pdf'), baja.suggestedFilename());
+      { const x = await imprime(), total = (await lugar()).total; es('PDF: se imprimen todas las páginas', x.hojas === total && x.vistas === total && !x.programas, [total, x]); }
+      es('PDF: tras imprimir, el aviso se va', await hasta(() => document.querySelector('.lec-aviso').hidden));
     },
     async markdown() {
       await nueva(); await abrir('/ejemplos/guia-de-markdown-es.md', { titulo: '' });
@@ -79,6 +87,7 @@ async function probar(nav, movil) {
       await p.locator('#lec-entradas button', { hasText: 'Química' }).click(); await quieto(600);
       es('Markdown: el índice lleva a su sitio', (await lugar()).porcentaje > 40, await lugar()); if (!movil) await p.locator('.lec-cerrar-indice').click().catch(() => {});
       const [d] = await Promise.all([p.waitForEvent('download'), bajar()]); es('Markdown: se descarga', d.suggestedFilename() === 'guia-de-markdown-es.md', d.suggestedFilename());
+      { const x = await imprime(); es('Markdown: se imprime con sus fórmulas y su tabla', x.formulas >= 9 && x.letras > 1000 && !x.programas, x); }
       await p.evaluate(() => L.ponerAspecto({ papel: 'oscuro' })); await quieto(500);
       es('Markdown: fórmulas claras sobre página oscura', await dentro("getComputedStyle(d.querySelector('.lec-formula svg')).filter === 'none' && +getComputedStyle(d.querySelector('.lec-formula svg')).color.match(/\\d+/)[0] > 150"));
       await nueva("{ modo: 'seguida' }"); await abrir('/hechos/casos.md'); await quieto(600);
@@ -136,6 +145,7 @@ async function probar(nav, movil) {
       await axe('aspecto en oscuro'); await p.keyboard.press('Escape'); es('Escape cierra primero el panel', await p.evaluate(() => L.ventana.open));
       const [baja] = await Promise.all([p.waitForEvent('download'), bajar()]);
       es('EPUB: se descarga entero', fs.statSync(await baja.path()).size === fs.statSync(path.join(RAIZ, EPUB)).size);
+      { const x = await imprime(); es('EPUB: se imprime entero, con sus imágenes', x.capitulos > 5 && x.letras > 100000 && x.vistas === x.imagenes && !x.programas, x); }
     },
     async enlaces() {
       await nueva(); await abrir('/hechos/conEnlaces.epub');

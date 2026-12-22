@@ -74,7 +74,7 @@ lector.abrir({ archivo: 'libros/mi-libro.epub', titulo: 'Mi libro' });
 | `modo` | `'libro'` | `'libro'` o `'seguida'`, la primera vez |
 | `imagenesEnColor` | `true` | En la página oscura, dejar las imágenes con su color |
 | `rueda` | `'pasa'` | En el modo libro, la rueda del ratón `'pasa'` la página o la `'amplia'` |
-| `botones` | todos | `{ indice, info, buscar, aspecto, descargar, ampliar }`, con `false` en los que no se quieran |
+| `botones` | todos | `{ indice, info, buscar, aspecto, imprimir, descargar, ampliar }`, con `false` en los que no se quieran |
 | `volver` | ninguno | `{ texto, titulo, alPulsar }`: un botón propio al principio de la barra |
 | `buscador` | palabras y frases, sin distinguir tildes | Tu forma de buscar: `(consulta) => (texto) => [[desde, hasta], …]`, o `null` si no hay nada que buscar |
 | `recordar` | `false` | Guardar en el navegador por dónde se va: `true` o el nombre con que se guarda. Se borra a los 13 meses |

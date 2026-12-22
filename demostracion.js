@@ -3,7 +3,7 @@
 export const DEMO = {
  "es": {
   "titulo": "Un lector de PDF, EPUB y Markdown para tu web",
-  "intro": "Si tu página web tiene documentos en PDF, libros en EPUB o textos en Markdown, con este lector se leen allí mismo, sin descargarlos ni salir a otro sitio: con índice, búsqueda, página oscura y dos formas de leer. En un Markdown se ven también las fórmulas de matemáticas y de química. Es una carpeta que se copia en la web. Es gratuito y de código abierto, y no necesita servidor propio ni recoge datos de quien lee.",
+  "intro": "Si tu página web tiene documentos en PDF, libros en EPUB o textos en Markdown, con este lector se leen allí mismo, sin descargarlos ni salir a otro sitio: con índice, búsqueda, página oscura, dos formas de leer y un botón para imprimir. En un Markdown se ven también las fórmulas de matemáticas y de química. Es una carpeta que se copia en la web. Es gratuito y de código abierto, y no necesita servidor propio ni recoge datos de quien lee.",
   "epub": "Abrir un EPUB",
   "md": "Abrir un Markdown",
   "pdf": "Abrir un PDF",
@@ -53,7 +53,7 @@ export const DEMO = {
  },
  "ca": {
   "titulo": "Un lector de PDF, EPUB i Markdown per al teu web",
-  "intro": "Si el teu web té documents en PDF, llibres en EPUB o textos en Markdown, amb aquest lector es llegeixen allà mateix, sense baixar-los ni anar a un altre lloc: amb índex, cerca, pàgina fosca i dues maneres de llegir. En un Markdown es veuen també les fórmules de matemàtiques i de química. És una carpeta que es copia al web. És gratuït i de codi obert, i no necessita servidor propi ni recull dades de qui llegeix.",
+  "intro": "Si el teu web té documents en PDF, llibres en EPUB o textos en Markdown, amb aquest lector es llegeixen allà mateix, sense baixar-los ni anar a un altre lloc: amb índex, cerca, pàgina fosca, dues maneres de llegir i un botó per imprimir. En un Markdown es veuen també les fórmules de matemàtiques i de química. És una carpeta que es copia al web. És gratuït i de codi obert, i no necessita servidor propi ni recull dades de qui llegeix.",
   "epub": "Obrir un EPUB",
   "md": "Obrir un Markdown",
   "pdf": "Obrir un PDF",
@@ -103,7 +103,7 @@ export const DEMO = {
  },
  "gl": {
   "titulo": "Un lector de PDF, EPUB e Markdown para a túa web",
-  "intro": "Se a túa páxina web ten documentos en PDF, libros en EPUB ou textos en Markdown, con este lector lense alí mesmo, sen descargalos nin saír a outro sitio: con índice, busca, páxina escura e dúas formas de ler. Nun Markdown vense tamén as fórmulas de matemáticas e de química. É un cartafol que se copia na web. É de balde e de código aberto, e non precisa servidor propio nin recolle datos de quen le.",
+  "intro": "Se a túa páxina web ten documentos en PDF, libros en EPUB ou textos en Markdown, con este lector lense alí mesmo, sen descargalos nin saír a outro sitio: con índice, busca, páxina escura, dúas formas de ler e un botón para imprimir. Nun Markdown vense tamén as fórmulas de matemáticas e de química. É un cartafol que se copia na web. É de balde e de código aberto, e non precisa servidor propio nin recolle datos de quen le.",
   "epub": "Abrir un EPUB",
   "md": "Abrir un Markdown",
   "pdf": "Abrir un PDF",
@@ -153,7 +153,7 @@ export const DEMO = {
  },
  "eu": {
   "titulo": "PDF, EPUB eta Markdown irakurgailu bat zure webgunerako",
-  "intro": "Zure webgunean PDF dokumentuak, EPUB liburuak edo Markdown testuak badituzu, irakurgailu honekin bertan irakurtzen dira, deskargatu gabe eta beste inora joan gabe: aurkibidea, bilaketa, orri iluna eta irakurtzeko bi modu ditu. Markdown batean matematikako eta kimikako formulak ere ikusten dira. Webgunean kopiatzen den karpeta bat da. Doakoa eta kode irekikoa da, eta ez du zerbitzari propiorik behar, ez irakurleen daturik biltzen.",
+  "intro": "Zure webgunean PDF dokumentuak, EPUB liburuak edo Markdown testuak badituzu, irakurgailu honekin bertan irakurtzen dira, deskargatu gabe eta beste inora joan gabe: aurkibidea, bilaketa, orri iluna, irakurtzeko bi modu eta inprimatzeko botoi bat ditu. Markdown batean matematikako eta kimikako formulak ere ikusten dira. Webgunean kopiatzen den karpeta bat da. Doakoa eta kode irekikoa da, eta ez du zerbitzari propiorik behar, ez irakurleen daturik biltzen.",
   "epub": "Ireki EPUB bat",
   "md": "Ireki Markdown bat",
   "pdf": "Ireki PDF bat",
@@ -203,7 +203,7 @@ export const DEMO = {
  },
  "en": {
   "titulo": "A PDF, EPUB and Markdown reader for your website",
-  "intro": "If your website has PDF documents, EPUB books or Markdown texts, this reader lets people read them right there, without downloading them or going elsewhere: with an index, search, a dark page and two ways of reading. In a Markdown file, mathematical and chemical formulas are shown too. It is a folder you copy into your website. It is free and open source, needs no server of its own and collects no data from readers.",
+  "intro": "If your website has PDF documents, EPUB books or Markdown texts, this reader lets people read them right there, without downloading them or going elsewhere: with an index, search, a dark page, two ways of reading and a print button. In a Markdown file, mathematical and chemical formulas are shown too. It is a folder you copy into your website. It is free and open source, needs no server of its own and collects no data from readers.",
   "epub": "Open an EPUB",
   "md": "Open a Markdown file",
   "pdf": "Open a PDF",
