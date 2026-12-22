@@ -7,6 +7,8 @@
 | `lector/motor-pdf.js` | Dibuja un PDF con PDF.js |
 | `lector/motor-epub.js` | Reparte un EPUB en páginas o en una columna |
 | `lector/libro-epub.js` | Abre el EPUB, lee su índice y limpia cada capítulo |
+| `lector/motor-md.js`, `libro-md.js` | Convierten un Markdown en un libro en memoria y lo leen con el motor de los EPUB |
+| `lector/marked/`, `mathjax/` | El intérprete de Markdown y el que dibuja las fórmulas. MathJax se prepara con `npm run mathjax`, desde `herramientas/mathjax-entrada.js` |
 | `lector/zip.js` | Lee un ZIP con lo que ya trae el navegador |
 | `lector/texto.js` | Busca y saca el texto corrido de una página |
 | `lector/textos.js`, `iconos.js`, `lector.css` | Los textos, los iconos y el aspecto |

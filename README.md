@@ -1,6 +1,6 @@
 # Lector de documentos
 
-Un lector de **PDF y EPUB para poner en tu web**: quien pulsa el enlace a un documento lo lee allí mismo, sin descargarlo ni salir a otro
+Un lector de **PDF, EPUB y Markdown para poner en tu web**: quien pulsa el enlace a un documento lo lee allí mismo, sin descargarlo ni salir a otro
 sitio. No necesita servidor propio, ni compilar, ni instalar nada: es una carpeta que se copia.
 
 **[Pruébalo y mira cómo se pone](https://jjdeharo.github.io/lector-documentos/)** ·
@@ -12,7 +12,7 @@ Lo usan la [Escuela Bilateria](https://jjdeharo.github.io/) y la [Sala de lectur
 
 - Índice, búsqueda con lo encontrado señalado, página clara u oscura, descarga y pantalla ampliada.
 - Dos formas de leer: como un libro, pasando páginas, o todo seguido.
-- En los PDF, miniaturas y ampliación hasta el 400 %. En los EPUB, tamaño de la letra, una o dos columnas y porcentaje leído.
+- En los PDF, miniaturas y ampliación hasta el 400 %. En los EPUB, tamaño de la letra, una o dos columnas y porcentaje leído. En los Markdown, lo mismo, más las fórmulas.
 - Puede recordar por dónde iba cada persona, en su propio navegador.
 - Se maneja con ratón, dedo, teclado y lector de pantalla.
 - En castellano, catalán, gallego, euskera e inglés.
@@ -41,7 +41,7 @@ La página `index.html` es la presentación: deja probarlo, explica cómo ponerl
 Los enlaces con `data-lector` se abren en el lector y se recuerda por dónde se iba. Si no hay JavaScript, siguen siendo enlaces normales.
 
 En el enlace se puede poner `data-titulo` (si no, vale su texto), `data-destino` (dónde se abre), `hreflang` (la lengua del documento) y
-`data-lector="pdf"` o `"epub"` si la dirección no acaba en su extensión. En la etiqueta `script`, `data-idioma`, `data-tema`, `data-modo`,
+`data-lector="pdf"`, `"epub"` o `"md"` si la dirección no acaba en su extensión. En la etiqueta `script`, `data-idioma`, `data-tema`, `data-modo`,
 `data-rueda` y `data-recordar="no"`.
 
 ## Cambiar el aspecto
@@ -91,7 +91,7 @@ lector.abrir({ archivo: 'libros/mi-libro.epub', titulo: 'Mi libro' });
 | Dato | Qué es |
 | --- | --- |
 | `archivo` | Una dirección, un `File` o `Blob`, o un `ArrayBuffer`. Lo único obligatorio |
-| `tipo` | `'pdf'` o `'epub'`. Si falta, se mira la extensión y, si no la hay, el propio archivo |
+| `tipo` | `'pdf'`, `'epub'` o `'md'`. Si falta, se mira la extensión y, si no la hay, el propio archivo |
 | `titulo`, `lengua`, `nombre` | El título, la lengua del documento y el nombre con que se descarga |
 | `autoria`, `fecha`, `licencia` | Para el botón de información, que además dice el formato, las páginas y el tamaño. `licencia`: un texto o `{ texto, url }`. En un EPUB, si falta la autoría, la que diga el archivo |
 | `enlace` | La dirección que abre este documento en tu web: la información ofrece copiarla |
@@ -119,7 +119,16 @@ Ctrl+F, buscar; Escape, cerrar.
 - **Política de seguridad (CSP).** Si tu web tiene una, necesita `script-src 'self'`, `worker-src 'self' blob:`, `style-src 'self' 'unsafe-inline'`, y `blob:` y
   `data:` en `img-src`, `font-src` y `media-src`: un EPUB lleva sus estilos y sus imágenes dentro.
 
-Un EPUB puede venir de cualquiera, así que se limpia y se enseña en un marco aislado que no ejecuta programas ni pide nada a internet.
+Un EPUB o un Markdown pueden venir de cualquiera, así que se limpian y se enseñan en un marco aislado que no ejecuta programas ni pide nada a internet.
+
+## Markdown
+
+Se abren los archivos `.md` y `.markdown`: títulos (de ellos sale el índice), listas, tablas, tareas, código, citas y notas al pie.
+
+- **Fórmulas**, en LaTeX: `$…$` o `\(…\)` en el texto; `$$…$$`, `\[…\]`, `\begin{…}` o un bloque `math`, aparte. La química, con `\ce{…}`, y las unidades, con `\pu{…}`.
+  Las dibuja MathJax, que solo se carga si el documento lleva alguna (unos 600 kB). Si una está mal escrita, sale su código.
+- **Imágenes**: las que están en la misma web que el documento. De las de otras webs queda un enlace, para no pedir nada a terceros.
+- **Título, autoría y lengua**: se toman de los datos del principio (`title`, `author`, `lang`), si los lleva.
 
 ## Lo que no hace
 
@@ -145,7 +154,7 @@ y no lo pisa. Por eso conviene que lo propio vaya en tus estilos y en las opcion
 ## Licencias
 
 - El código: © 2026 Juan José de Haro, [MIT](LICENSE). La documentación, [CC BY-SA 4.0](LICENSE-CONTENIDOS).
-- [PDF.js](https://mozilla.github.io/pdf.js/), de Mozilla: Apache 2.0 (`lector/pdfjs/LICENSE`). Iconos de [Lucide](https://lucide.dev): ISC.
+- [PDF.js](https://mozilla.github.io/pdf.js/), de Mozilla: Apache 2.0 (`lector/pdfjs/LICENSE`). [Marked](https://marked.js.org): MIT (`lector/marked/LICENSE`). [MathJax](https://www.mathjax.org): Apache 2.0 (`lector/mathjax/LICENSE`). Iconos de [Lucide](https://lucide.dev): ISC.
 - Ejemplos: *Lazarillo de Tormes*, edición de [Project Gutenberg](https://www.gutenberg.org/ebooks/320); y *[Artificial intelligence in science
   education: global insights and future directions](https://doi.org/10.1186/s43031-026-00154-2)*, de Peng He y Joseph Krajcik,
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).

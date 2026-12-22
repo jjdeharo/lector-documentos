@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Los textos del lector, por idioma. Un nombre acabado en _pdf o _epub es la forma de ese texto para ese formato.
+// Los textos del lector, por idioma. Un nombre acabado en _pdf, _epub o _md es la forma de ese texto para ese formato; un Markdown toma la de _epub si no tiene otra.
 // Para añadir un idioma, se copia un bloque entero y se traduce. Para cambiar un texto desde una web, no hace falta tocar este
 // archivo: opción «textos» de crearLector.
 export const TEXTOS = {
@@ -58,6 +58,11 @@ export const TEXTOS = {
     mas_epub: 'Letra más grande',
     cien_epub: 'Volver al tamaño de letra normal',
     seguida_t_epub: 'Todo seguido, bajando por el texto',
+    fuera_md: 'Descargar el Markdown',
+    bajar_md: 'Descargar el Markdown',
+    indice_t_md: 'Índice del documento',
+    sin_indice_md: 'Este documento no trae títulos con los que hacer un índice. Para ir a una parte, busca una palabra o escribe un porcentaje.',
+    ir_epub_md: 'Ir a un porcentaje del documento',
   },
   ca: {
     info: 'Informació del document', autoria: 'Autoria', fecha: 'Data', formato: 'Format', paginas: 'Pàgines', capitulos: 'Apartats', tamano: 'Mida', idioma: 'Idioma', licencia: 'Llicència', copiar: 'Copiar l’enllaç', copiado: 'Enllaç copiat',
@@ -114,6 +119,11 @@ export const TEXTOS = {
     mas_epub: 'Lletra més gran',
     cien_epub: 'Tornar a la mida de lletra normal',
     seguida_t_epub: 'Tot seguit, baixant pel text',
+    fuera_md: 'Descarregar el Markdown',
+    bajar_md: 'Descarregar el Markdown',
+    indice_t_md: 'Índex del document',
+    sin_indice_md: 'Aquest document no porta títols amb què fer un índex. Per anar a una part, cerca una paraula o escriu un percentatge.',
+    ir_epub_md: 'Anar a un percentatge del document',
   },
   gl: {
     info: 'Información do documento', autoria: 'Autoría', fecha: 'Data', formato: 'Formato', paginas: 'Páxinas', capitulos: 'Apartados', tamano: 'Tamaño', idioma: 'Idioma', licencia: 'Licenza', copiar: 'Copiar a ligazón', copiado: 'Ligazón copiada',
@@ -170,6 +180,11 @@ export const TEXTOS = {
     mas_epub: 'Letra máis grande',
     cien_epub: 'Volver ao tamaño de letra normal',
     seguida_t_epub: 'Todo seguido, baixando polo texto',
+    fuera_md: 'Descargar o Markdown',
+    bajar_md: 'Descargar o Markdown',
+    indice_t_md: 'Índice do documento',
+    sin_indice_md: 'Este documento non trae títulos cos que facer un índice. Para ir a unha parte, busca unha palabra ou escribe unha porcentaxe.',
+    ir_epub_md: 'Ir a unha porcentaxe do documento',
   },
   eu: {
     info: 'Dokumentuaren informazioa', autoria: 'Egileak', fecha: 'Data', formato: 'Formatua', paginas: 'Orriak', capitulos: 'Atalak', tamano: 'Tamaina', idioma: 'Hizkuntza', licencia: 'Lizentzia', copiar: 'Kopiatu esteka', copiado: 'Esteka kopiatuta',
@@ -226,6 +241,11 @@ export const TEXTOS = {
     mas_epub: 'Letra handiagoa',
     cien_epub: 'Itzuli letraren tamaina arruntera',
     seguida_t_epub: 'Dena jarraian, testuan behera eginez',
+    fuera_md: 'Deskargatu Markdowna',
+    bajar_md: 'Deskargatu Markdowna',
+    indice_t_md: 'Dokumentuaren aurkibidea',
+    sin_indice_md: 'Dokumentu honek ez du aurkibidea egiteko izenbururik. Atal batera joateko, bilatu hitz bat edo idatzi ehuneko bat.',
+    ir_epub_md: 'Joan dokumentuaren ehuneko batera',
   },
   en: {
     info: 'Document information', autoria: 'Author', fecha: 'Date', formato: 'Format', paginas: 'Pages', capitulos: 'Sections', tamano: 'Size', idioma: 'Language', licencia: 'Licence', copiar: 'Copy the link', copiado: 'Link copied',
@@ -282,5 +302,10 @@ export const TEXTOS = {
     mas_epub: 'Larger text',
     cien_epub: 'Back to the normal text size',
     seguida_t_epub: 'All in one, scrolling down the text',
+    fuera_md: 'Download the Markdown',
+    bajar_md: 'Download the Markdown',
+    indice_t_md: 'Table of contents',
+    sin_indice_md: 'This document has no headings to make a table of contents from. To get to a part of it, search for a word or type a percentage.',
+    ir_epub_md: 'Go to a percentage of the document',
   },
 };

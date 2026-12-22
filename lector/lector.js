@@ -7,13 +7,13 @@
 //   lector.abrir({ archivo: 'libros/mi-libro.epub', titulo: 'Mi libro' });
 //
 // Este archivo es la ventana: barras, índice, búsqueda, aspecto, gestos y teclado. Lo que cambia de un formato a otro está en su
-// motor (motor-pdf.js y motor-epub.js), que solo se pide al abrir el primer documento de ese formato.
+// motor (motor-pdf.js, motor-epub.js y motor-md.js), que solo se pide al abrir el primer documento de ese formato.
 import { svg } from './iconos.js';
 import { TEXTOS } from './textos.js';
 import { buscadorDeSerie } from './texto.js';
 
-export const VERSION = '1.1.1';
-const MOTORES = { pdf: () => import('./motor-pdf.js'), epub: () => import('./motor-epub.js') };
+export const VERSION = '1.2.0';
+const MOTORES = { pdf: () => import('./motor-pdf.js'), epub: () => import('./motor-epub.js'), md: () => import('./motor-md.js') };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const oscuroElSistema = matchMedia('(prefers-color-scheme: dark)');
@@ -55,10 +55,11 @@ export function crearLector(opciones = {}) {
 
   const $ = (s) => ventana.querySelector(s), $$ = (s) => [...ventana.querySelectorAll(s)];
   const lengua = () => { const l = String(O.idioma).slice(0, 2).toLowerCase(); return TEXTOS[l] ? l : 'es'; };
-  // Un texto en el idioma de la página. Los que cambian con el formato llevan su nombre detrás: bajar_pdf, bajar_epub
+  // Un texto en el idioma de la página. Los que cambian con el formato llevan su nombre detrás: bajar_pdf, bajar_epub. Un Markdown toma los
+  // del EPUB, que se lee igual, si no tiene uno propio
   function T(clave, ...datos) {
-    const l = lengua(), tipo = motor && `${clave}_${motor.tipo}`, suyos = [O.textos[l], O.textos, TEXTOS[l], TEXTOS.es];
-    for (const k of [tipo, clave]) for (const t of suyos) { const v = k && t?.[k]; if (typeof v === 'string') return v; if (typeof v === 'function') return v(...datos); }
+    const l = lengua(), tipos = motor ? [`${clave}_${motor.tipo}`, motor.tipo === 'md' && clave + '_epub'] : [], suyos = [O.textos[l], O.textos, TEXTOS[l], TEXTOS.es];
+    for (const k of [...tipos, clave]) for (const t of suyos) { const v = k && t?.[k]; if (typeof v === 'string') return v; if (typeof v === 'function') return v(...datos); }
     return clave;
   }
 
@@ -146,7 +147,7 @@ export function crearLector(opciones = {}) {
     if (!ventana.open) ventana.showModal();
     try {
       // Sin extensión que lo diga, se mira cómo empieza el archivo
-      if (typeof archivo !== 'string' || tipo === 'epub' || !tipo) archivo = await enMemoria(archivo);
+      if (typeof archivo !== 'string' || tipo !== 'pdf') archivo = await enMemoria(archivo);
       if (ajeno()) return;
       tipo ||= tipoPorDentro(archivo);
       if (!MOTORES[tipo]) throw new Error('Formato no admitido');
@@ -160,7 +161,7 @@ export function crearLector(opciones = {}) {
       suCaja.focus({ preventScroll: true });
       const datos = await (D.datos ? Promise.resolve(typeof D.datos === 'string' ? fetch(D.datos).then((r) => (r.ok ? r.json() : null)) : D.datos).catch(() => null) : null);
       if (ajeno()) return;
-      await motor.abrir({ archivo, lengua: D.lengua, completo: O.completo, indice: datos?.indice || D.indice, textos: datos?.textos || D.textos, paginas: datos?.paginas || D.paginas });
+      await motor.abrir({ archivo, lengua: D.lengua, direccion: typeof D.archivo === 'string' ? new URL(D.archivo, document.baseURI).href : '', completo: O.completo, indice: datos?.indice || D.indice, textos: datos?.textos || D.textos, paginas: datos?.paginas || D.paginas });
       if (ajeno()) return;
       if (!D.titulo) $('#lector-titulo').textContent = motor.titulo?.() || String(D.id).split('/').pop();
       const todas = O.recordar ? guardadas() : {}, antes = D.estado || todas[D.id] || {};
@@ -185,7 +186,7 @@ export function crearLector(opciones = {}) {
       O.alFallar?.(error, D);
     }
   }
-  const tipoPorNombre = (n) => (typeof n === 'string' ? /\.(pdf|epub)(?=$|[?#])/i.exec(n)?.[1].toLowerCase() : '') || '';
+  const tipoPorNombre = (n) => (typeof n === 'string' ? /\.(pdf|epub|md|markdown)(?=$|[?#])/i.exec(n)?.[1].toLowerCase().replace('markdown', 'md') : '') || '';
   const tipoPorDentro = (b) => { const s = String.fromCharCode(...new Uint8Array(b, 0, Math.min(1024, b.byteLength))); return s.includes('%PDF') ? 'pdf' : s.startsWith('PK') ? 'epub' : ''; };
   async function enMemoria(a) {
     if (a instanceof ArrayBuffer) return a;
@@ -351,7 +352,7 @@ export function crearLector(opciones = {}) {
       const suyo = motor, d = D, x = await motor.informe(), licencia = typeof d.licencia === 'string' ? { texto: d.licencia } : d.licencia;
       if (motor !== suyo || D !== d) return;
       const bytes = d.archivo?.size || d.archivo?.byteLength || x.bytes, idioma = d.lengua || x.lengua;
-      const filas = [['autoria', esc(d.autoria || x.autoria || '')], ['fecha', esc(d.fecha || '')], ['formato', motor.tipo.toUpperCase()],
+      const filas = [['autoria', esc(d.autoria || x.autoria || '')], ['fecha', esc(d.fecha || '')], ['formato', motor.tipo === 'md' ? 'Markdown' : motor.tipo.toUpperCase()],
         ['paginas', x.paginas || ''], ['capitulos', x.capitulos || ''], ['tamano', bytes ? esc(peso(bytes)) : ''], ['idioma', idioma ? esc(nombreLengua(idioma)) : ''],
         ['licencia', !licencia ? '' : licencia.url ? `<a href="${esc(licencia.url)}" target="_blank" rel="noopener license">${esc(licencia.texto)}</a>` : esc(licencia.texto)]];
       p.innerHTML = `<h3${d.lengua ? ` lang="${esc(d.lengua)}"` : ''}>${esc($('#lector-titulo').textContent)}</h3><dl>${filas.filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(T(k))}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -526,7 +527,7 @@ export function crearLector(opciones = {}) {
         const a = document.createElement('a'), suyo = typeof D.archivo === 'string' ? D.archivo.split(/[?#]/)[0].split('/').pop() : D.archivo?.name;
         let nombre = D.nombre || suyo || 'documento';
         try { nombre = decodeURIComponent(nombre); } catch { /* se queda como está */ }
-        if (!nombre.toLowerCase().endsWith('.' + motor.tipo)) nombre += '.' + motor.tipo;
+        if (tipoPorNombre(nombre) !== motor.tipo) nombre += '.' + motor.tipo;
         a.href = URL.createObjectURL(await motor.datos()); a.download = nombre;
         caja().append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
       } catch { if (typeof D?.archivo === 'string') open(D.archivo, '_blank', 'noopener'); }

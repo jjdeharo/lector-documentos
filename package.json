@@ -1,10 +1,19 @@
 {
   "name": "lector-documentos",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Lector de PDF y EPUB para poner en cualquier página web, sin servidor y sin instalar nada",
   "type": "module",
   "license": "MIT",
   "private": true,
-  "scripts": { "comprobar": "node pruebas/comprobar.mjs" },
-  "devDependencies": { "axe-core": "4.14.1", "playwright": "1.65.1" }
+  "scripts": {
+    "mathjax": "esbuild herramientas/mathjax-entrada.js --bundle --minify --format=esm --legal-comments=none --define:PACKAGE_VERSION='\"3\"' --outfile=lector/mathjax/mathjax.js",
+    "comprobar": "node pruebas/comprobar.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "esbuild": "^0.28.2",
+    "marked": "^18.4.2",
+    "mathjax-full": "^3.2.1",
+    "playwright": "1.65.1"
+  }
 }

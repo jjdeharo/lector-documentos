@@ -3,8 +3,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Un lector de PDF y EPUB para tu web</title>
-<meta name="description" content="Un lector de PDF y EPUB para poner en tu página web, sin servidor, sin instalar nada y con el aspecto que quieras.">
+<title>Un lector de PDF, EPUB y Markdown para tu web</title>
+<meta name="description" content="Un lector de PDF, EPUB y Markdown para poner en tu página web, sin servidor, sin instalar nada y con el aspecto que quieras.">
 <style>
   .lengua { display: block; text-align: right; font-size: .95rem; }
   :root { color-scheme: light dark; --papel: #fbfaf7; --tinta: #1d2330; --suave: #566; --raya: #d8d5cc; --caja: #fff; --acento: #1f5f8b; }
@@ -29,14 +29,15 @@
 <body>
 <main>
   <label class="lengua"><span data-t="idioma"></span> <select id="idioma"><option value="es" lang="es">Castellano</option><option value="ca" lang="ca">Català</option><option value="gl" lang="gl">Galego</option><option value="eu" lang="eu">Euskara</option><option value="en" lang="en">English</option></select></label>
-  <h1 data-t="titulo">Un lector de PDF y EPUB para tu web</h1>
+  <h1 data-t="titulo">Un lector de PDF, EPUB y Markdown para tu web</h1>
   <p data-t="intro"></p>
   <h2 data-t="probar"></h2>
   <p data-t="probar_t"></p>
   <div class="abrir">
     <button type="button" data-abre="ejemplos/artificial-intelligence-science-education-en.pdf" data-titulo="Artificial intelligence in science education" data-t="pdf"></button>
     <button type="button" data-abre="ejemplos/lazarillo-de-tormes-es.epub" data-titulo="Lazarillo de Tormes" data-t="epub"></button>
-    <label class="boton"><span data-t="tuyo"></span><input type="file" accept=".pdf,.epub"></label>
+    <button type="button" data-abre="ejemplos/guia-de-markdown-es.md" data-titulo="Guía breve de Markdown" data-t="md"></button>
+    <label class="boton"><span data-t="tuyo"></span><input type="file" accept=".pdf,.epub,.md,.markdown"></label>
   </div>
   <p data-t="nosale"></p>
   <h2 data-t="poner"></h2>
@@ -65,7 +66,7 @@
 import { crearLector, VERSION } from './lector/lector.js';
 import { DEMO } from './demostracion.js';
 const $ = (s) => document.querySelector(s), ENLACES = {
-  pdfjs: '<a href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noopener">PDF.js</a>', lucide: '<a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a>',
+  pdfjs: '<a href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noopener">PDF.js</a>', marked: '<a href="https://marked.js.org" target="_blank" rel="noopener">Marked</a>', mathjax: '<a href="https://www.mathjax.org" target="_blank" rel="noopener">MathJax</a>', lucide: '<a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a>',
   pdf: '<a href="https://doi.org/10.1186/s43031-026-00154-2" target="_blank" rel="noopener" lang="en">Artificial intelligence in science education</a>',
 };
 const MANDOS = [

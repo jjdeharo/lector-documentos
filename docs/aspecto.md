@@ -25,7 +25,7 @@ Lo que se pone en `.lector-documentos` vale también en oscuro, salvo que se dig
 | `--lector-panel`, `-panel-letra`, `-panel-suave`, `-panel-raya` | El índice, el aspecto y los avisos |
 | `--lector-radio` | Lo redondos que son los botones; `0px` para esquinas rectas (con la unidad) |
 | `--lector-marca`, `--lector-marca-oscura` | Lo buscado, en la página clara y en la oscura. Tiene que dejar ver el texto |
-| `--lector-papel`, `--lector-tinta` | La página de un EPUB |
+| `--lector-papel`, `--lector-tinta` | La página de un EPUB o de un Markdown |
 | `--lector-papel-oscuro`, `--lector-tinta-oscura`, `--lector-enlace-oscuro` | Lo mismo, en página oscura |
 
 La página de un PDF viene dibujada y no cambia de color: en oscuro se invierte.

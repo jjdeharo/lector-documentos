@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.2.0 (22-12-2026)
+
+- Abre también Markdown, con índice, búsqueda, tablas, notas al pie y fórmulas de matemáticas y de química.
+
 ## 1.1.1 (22-12-2026)
 
 - Licencia MIT, para que cualquier web pueda llevarlo. La presentación explica para qué sirve y cómo se pone.

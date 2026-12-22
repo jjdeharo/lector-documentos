@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // La forma más corta de usar el lector: con esta línea en la página,
 //   <script type="module" src="lector/auto.js"></script>
-// los enlaces a un PDF o un EPUB que lleven «data-lector» se abren en él. Si algo falla o no hay JavaScript, siguen siendo enlaces.
+// los enlaces a un PDF, un EPUB o un Markdown que lleven «data-lector» se abren en él. Si algo falla o no hay JavaScript, siguen siendo enlaces.
 // Lo que se quiera cambiar se escribe en la propia etiqueta: data-tema, data-modo, data-idioma, data-recordar="no", data-rueda.
 import { crearLector } from './lector.js';
 

@@ -23,7 +23,8 @@ const xml = (s) => new DOMParser().parseFromString(s, 'application/xml');
 const todos = (nodo, nombre) => [...nodo.getElementsByTagNameNS('*', nombre)];
 
 export async function abrirLibro(datos) {
-  const zip = abrirZip(datos), urls = new Map(), preparados = new Map();
+  // libro-md.js da ya los archivos, con las mismas funciones que un ZIP abierto
+  const zip = datos.leer ? datos : abrirZip(datos), urls = new Map(), preparados = new Map();
   const contenedor = await zip.texto('META-INF/container.xml');
   const opf = contenedor && todos(xml(contenedor), 'rootfile')[0]?.getAttribute('full-path');
   if (!opf || !zip.hay(opf)) throw new Error('No es un EPUB');
@@ -101,14 +102,15 @@ export async function abrirLibro(datos) {
     return relativos(css);
   }
 
-  function interpretar(s) {
+  function interpretar(s, tipo) {
+    if (tipo === 'text/html') return new DOMParser().parseFromString(s, 'text/html');
     const x = new DOMParser().parseFromString(s, 'application/xhtml+xml');
     return x.querySelector('parsererror') || !x.querySelector('body, svg') ? new DOMParser().parseFromString(s, 'text/html') : x;
   }
 
   // --- Un capítulo, listo para enseñar: { doc, vista }. «vista» es el tamaño de la página si el libro es de diseño fijo ---
   async function preparar(i) {
-    const c = capitulos[i], de = interpretar(await zip.texto(c.ruta)), doc = document.implementation.createHTMLDocument('');
+    const c = capitulos[i], de = interpretar(await zip.texto(c.ruta), c.tipo), doc = document.implementation.createHTMLDocument('');
     const lengua = de.documentElement.getAttribute('lang') || de.documentElement.getAttribute('xml:lang') || de.querySelector('body')?.getAttribute('xml:lang') || dato('language');
     if (lengua) doc.documentElement.lang = lengua;
     const medida = de.querySelector('meta[name=viewport]')?.getAttribute('content') || '', num = (k) => +new RegExp(k + '\\s*=\\s*([\\d.]+)').exec(medida)?.[1];

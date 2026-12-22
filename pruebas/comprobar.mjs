@@ -5,10 +5,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as pw from 'playwright';
 import * as libros from './libros.mjs';
+import { MARKDOWN } from './markdown.mjs';
 
 const RAIZ = path.resolve(import.meta.dirname, '..');
-const TIPOS = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', pdf: 'application/pdf', epub: 'application/epub+zip' };
+const TIPOS = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', pdf: 'application/pdf', epub: 'application/epub+zip', md: 'text/markdown', png: 'image/png' };
 const hechos = Object.fromEntries(Object.entries(libros).filter(([k]) => k !== 'zip').map(([k, f]) => [`/hechos/${k}.epub`, f()]));
+for (const [k, t] of Object.entries(MARKDOWN)) hechos[`/hechos/${k}.md`] = typeof t === 'string' ? Buffer.from(t) : t;
+hechos['/hechos/foto.png'] = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const servidor = http.createServer((q, r) => {
   const ruta = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = path.join(RAIZ, ruta);
   const b = hechos[ruta] || (f.startsWith(RAIZ) && fs.existsSync(f) && fs.statSync(f).isFile() ? fs.readFileSync(f) : null);
@@ -64,6 +67,35 @@ async function probar(nav, movil) {
       es('PDF: lectura continua', (await lugar()).numero === 4, await lugar());
       const [baja] = await Promise.all([p.waitForEvent('download'), bajar()]);
       es('PDF: se descarga con su nombre', baja.suggestedFilename().endsWith('education-en.pdf'), baja.suggestedFilename());
+    },
+    async markdown() {
+      await nueva(); await abrir('/ejemplos/guia-de-markdown-es.md', { titulo: '' });
+      const dentro = (f, x) => p.evaluate(([f, x]) => { const d = document.querySelector('.a-la-vista iframe').contentDocument; return new Function('d', 'x', 'return ' + f)(d, x); }, [f, x]);
+      es('Markdown: el título, de sus datos', await p.locator('#lector-titulo').textContent() === 'Guía breve de Markdown');
+      { const t = await formato(); es('Markdown: la información', /Formato Markdown/.test(t) && /Autoría Lector/.test(t) && /Español/.test(t) && !/se sale/.test(t), t); }
+      es('Markdown: tabla, notas y fórmulas', await dentro("d.querySelectorAll('td').length === 9 && d.querySelectorAll('.notas li').length === 1 && d.querySelectorAll('.lec-formula svg').length >= 9 && !/\\$|\\\\ce\\b(?!\\{\\})/.test(d.body.innerText)"));
+      await p.locator('.lec-a-indice').click(); await quieto();
+      es('Markdown: índice', (await p.locator('#lec-entradas button').count()) === 5); await axe('Markdown, índice');
+      await p.locator('#lec-entradas button', { hasText: 'Química' }).click(); await quieto(600);
+      es('Markdown: el índice lleva a su sitio', (await lugar()).porcentaje > 40, await lugar()); if (!movil) await p.locator('.lec-cerrar-indice').click().catch(() => {});
+      const [d] = await Promise.all([p.waitForEvent('download'), bajar()]); es('Markdown: se descarga', d.suggestedFilename() === 'guia-de-markdown-es.md', d.suggestedFilename());
+      await p.evaluate(() => L.ponerAspecto({ papel: 'oscuro' })); await quieto(500);
+      es('Markdown: fórmulas claras sobre página oscura', await dentro("getComputedStyle(d.querySelector('.lec-formula svg')).filter === 'none' && +getComputedStyle(d.querySelector('.lec-formula svg')).color.match(/\\d+/)[0] > 150"));
+      await nueva("{ modo: 'seguida' }"); await abrir('/hechos/casos.md'); await quieto(600);
+      const texto = await dentro('d.body.innerText');
+      es('Markdown: un precio no es una fórmula', texto.includes('cuesta 5 $ y 10 $') && texto.includes('$5 y $10') && texto.includes('$código$'), texto.slice(0, 300));
+      es('Markdown: fórmulas de todas las formas', (await dentro("d.querySelectorAll('.lec-formula > svg').length")) === 9, await dentro("[...d.querySelectorAll('.lec-formula > svg')].map((x) => x.getAttribute('aria-label')).join(' | ')"));
+      es('Markdown: nada se sale de la página', await dentro("[...d.querySelectorAll('svg, img, table')].every((e) => e.getBoundingClientRect().right <= d.documentElement.clientWidth + 1)"), await dentro("[...d.querySelectorAll('svg, img, table')].map((e) => Math.round(e.getBoundingClientRect().right)).join() + ' de ' + d.documentElement.clientWidth"));
+      const ancho = await dentro("d.querySelector('.lec-aparte svg').getBoundingClientRect().height");
+      if (!movil) { await p.locator('.lec-mas').click(); await p.locator('.lec-mas').click(); await quieto(500); es('Markdown: las fórmulas crecen con la letra', await dentro("d.querySelector('.lec-aparte svg').getBoundingClientRect().height") > ancho * 1.1); }
+      es('Markdown: imagen de la misma web y no de otra', await dentro("[...d.images].filter((x) => x.src).length === 1 && d.images[0].naturalWidth === 1 && /^blob:/.test(d.images[0].src) && !!d.querySelector('a[href=\"https://otra.example/foto.png\"]')"));
+      es('Markdown: enlace a otro archivo', await dentro("!!d.querySelector('a[href$=\"/hechos/otro.md\"]')"));
+      es('Markdown: el HTML de dentro no ejecuta nada', await p.evaluate(() => window.MAL === undefined) && await dentro("!d.querySelector('script, iframe, [onclick], [onerror], a[href^=javascript]')"));
+      await abrir('/hechos/antiguo.md'); es('Markdown: letras de Windows', /canción/.test(await dentro('d.body.innerText')));
+      await abrir('/hechos/vacio.md'); es('Markdown: vacío', (await p.evaluate(() => window.fallo)) === null);
+      await abrir('/hechos/largo.md', { destino: '50%' }); await quieto(600); { const l = await lugar(); es('Markdown: uno largo se parte', l.capitulos > 3 && l.porcentaje > 40 && l.porcentaje < 60, l); }
+      await nueva(); await p.evaluate(() => L.abrir({ archivo: new File(['# Hola\n\n$x$ ![foto](foto.png)'], 'notas.markdown') })); await listo(); await quieto(500);
+      es('Markdown: un archivo propio', await p.locator('#lector-titulo').textContent() === 'Hola' && /foto/.test(await dentro('d.body.innerText')));
     },
     async epub() {
       await nueva('{ recordar: "u" }'); await abrir(EPUB);
