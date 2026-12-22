@@ -76,7 +76,7 @@ export function crearLector(opciones = {}) {
     ${O.volver ? `<button type="button" class="lec-b lec-volver" title="${esc(O.volver.titulo || O.volver.texto)}">${svg('volver')}<span>${esc(O.volver.texto)}</span></button>` : ''}
     ${hay('indice') ? boton('lec-a-indice', 'indice', 'indice_t', 'indice', ' aria-expanded="false"') : ''}
     <h2 id="lector-titulo"></h2>
-    ${hay('buscar') ? `<div class="lec-buscar" role="search">${svg('buscar')}<input type="search" aria-label="${esc(T('buscar'))}" placeholder="${esc(T('buscar'))}" autocomplete="off" spellcheck="false" enterkeyhint="search"><span class="lec-cuantas" role="status"></span>
+    ${hay('buscar') ? `<div class="lec-buscar" role="search" aria-label="${esc(T('buscar'))}">${svg('buscar')}<input type="search" aria-label="${esc(T('buscar'))}" placeholder="${esc(T('buscar'))}" autocomplete="off" spellcheck="false" enterkeyhint="search"><span class="lec-cuantas" role="status"></span>
       ${boton('lec-acierto-ant', 'izq', 'acierto_ant', '', ' hidden')}${boton('lec-acierto-sig', 'der', 'acierto_sig', '', ' hidden')}</div>
     ${boton('lec-a-buscar', 'buscar', 'buscar', '', ' aria-expanded="false"')}` : ''}
     ${hay('aspecto') ? boton('lec-a-aspecto', 'aspecto', 'aspecto_t', 'aspecto', ' aria-expanded="false"') : ''}
@@ -99,7 +99,7 @@ export function crearLector(opciones = {}) {
   ${boton('lec-pasar lec-ant', 'izq', 'ant')}${boton('lec-pasar lec-sig', 'der', 'sig')}
   ${boton('lec-reducir', 'reducir', 'reducir')}
   <div class="lec-pie">
-    <input type="number" min="${motor.tipo === 'pdf' ? 1 : 0}" inputmode="numeric" aria-label="${esc(T('ir'))}"><span class="lec-total"></span><i></i>
+    <input type="number" inputmode="numeric" aria-label="${esc(T('ir'))}"><span class="lec-total"></span><i></i>
     ${boton('lec-menos', 'menos', 'menos')}<button type="button" class="lec-b lec-cien" title="${esc(T('cien'))}">100 %</button>${boton('lec-mas', 'mas', 'mas')}<i></i>
     <div class="lec-modos" role="group" aria-label="${esc(T('modo'))}">${['libro', 'seguida'].map((m) => `<button type="button" data-modo="${m}" title="${esc(T(m + '_t'))}">${svg(m)}<span>${esc(T(m))}</span></button>`).join('')}</div>
   </div>
@@ -137,7 +137,7 @@ export function crearLector(opciones = {}) {
     D = { id: '', titulo: '', lengua: '', estado: null, destino: null, buscar: '', nombre: '', ...documento };
     if (!D.id) D.id = typeof D.archivo === 'string' ? D.archivo : D.archivo?.name || D.titulo;
     let archivo = D.archivo, tipo = D.tipo || tipoPorNombre(archivo?.name || archivo);
-    const texto = (html) => { ventana.innerHTML = `<div class="lec lec-suelto"><p class="lec-aviso" id="lector-titulo" role="status">${html}</p>${boton('lec-cerrar', 'cerrar', 'cerrar')}</div>`; $('.lec-cerrar').onclick = cerrar; ponerPapel(); };
+    const texto = (html) => { ventana.innerHTML = `<div class="lec lec-suelto"><p class="lec-aviso" id="lector-titulo" role="status">${html}</p>${boton('lec-cerrar', 'cerrar', 'cerrar')}</div>`; $('.lec-cerrar').onclick = () => cerrar(true); ponerPapel(); };
     texto(esc(T('abriendo')));
     await ponerEstilos();
     if (ajeno()) return;
@@ -158,20 +158,22 @@ export function crearLector(opciones = {}) {
       suCaja.focus({ preventScroll: true });
       const datos = await (D.datos ? Promise.resolve(typeof D.datos === 'string' ? fetch(D.datos).then((r) => (r.ok ? r.json() : null)) : D.datos).catch(() => null) : null);
       if (ajeno()) return;
-      await motor.abrir({ archivo, lengua: D.lengua, completo: O.completo, indice: datos?.indice || D.indice, textos: datos?.textos || D.textos });
+      await motor.abrir({ archivo, lengua: D.lengua, completo: O.completo, indice: datos?.indice || D.indice, textos: datos?.textos || D.textos, paginas: datos?.paginas || D.paginas });
       if (ajeno()) return;
       if (!D.titulo) $('#lector-titulo').textContent = motor.titulo?.() || String(D.id).split('/').pop();
       const todas = O.recordar ? guardadas() : {}, antes = D.estado || todas[D.id] || {};
       const suModo = antes.m || Object.values(todas).at(-1)?.m || modo;
       avisar(''); suCaja.classList.add('lista'); listo = true;
-      $('.lec-total').textContent = T('total', motor.lugar().total);
-      $('.lec-pie input').max = motor.lugar().total;
+      const num = $('.lec-pie input'), { total } = motor.lugar(), como = motor.porPaginas ? '_pdf' : '_epub';
+      $('.lec-total').textContent = T('total' + como, total);
+      num.min = motor.porPaginas ? 1 : 0; num.max = total; num.setAttribute('aria-label', T('ir' + (motor.porPaginas ? '' : '_epub')));
       marcarModo(suModo);
       if (D.buscar && $('.lec-buscar')) $('.lec-buscar input').value = D.buscar;
       await motor.empezar({ ...antes, m: suModo }, D.destino);
       if (ajeno()) return;
       alDia();
-      if (D.buscar) buscar();
+      // En un EPUB, lo buscado puede quedar más allá de lo que cabe en la pantalla: se va hasta ello
+      if (D.buscar) buscar().then(() => { if (!ajeno() && D.destino != null) motor.acercar?.(); });
       O.alAbrir?.(D);
     } catch (error) {
       if (ajeno()) return;
@@ -197,8 +199,9 @@ export function crearLector(opciones = {}) {
     motor?.cerrar?.(); motor = null;
   }
   // Se recoge en el acto, sin esperar al aviso del navegador: si no, llegaría cuando ya se está abriendo otro documento
-  let cerrandoYo = 0;
-  function cerrar() {
+  let cerrandoYo = 0, conBoton = false;
+  function cerrar(boton = false) {
+    conBoton = boton === true;
     if (ventana.open) { contar(); cerrandoYo++; ventana.close(); }
     recoger();
   }
@@ -209,7 +212,7 @@ export function crearLector(opciones = {}) {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     soltar(); ventana.replaceChildren(); D = null;
     if (foco?.isConnected) foco.focus({ preventScroll: true });
-    foco = null; O.alCerrar?.(era);
+    foco = null; O.alCerrar?.(era, conBoton); conBoton = false;
   }
   ventana.addEventListener('close', () => { if (cerrandoYo) cerrandoYo--; else recoger(); });
 
@@ -437,7 +440,7 @@ export function crearLector(opciones = {}) {
   // --- Los botones ---
   function conectar() {
     const al = (s, f) => { const b = $(s); if (b) b.onclick = f; }, conMotor = (f) => () => { if (listo) f(); };
-    al('.lec-cerrar', cerrar); al('.lec-volver', () => { O.volver.alPulsar ? O.volver.alPulsar(D) : cerrar(); });
+    al('.lec-cerrar', () => cerrar(true)); al('.lec-volver', () => { O.volver.alPulsar ? O.volver.alPulsar(D) : cerrar(); });
     al('.lec-a-indice', conMotor(() => verIndice($('.lec-indice').hidden))); al('.lec-cerrar-indice', () => verIndice(false));
     al('#lec-tab-indice', () => pestana('indice')); al('#lec-tab-paginas', () => pestana('paginas'));
     $('.lec-pestanas').onkeydown = (e) => {
@@ -471,7 +474,7 @@ export function crearLector(opciones = {}) {
     num.onfocus = () => num.select(); num.onblur = () => { if (listo) num.value = motor.lugar().numero; };
     num.onchange = () => {
       const n = Math.round(+num.value), { total, numero } = motor.lugar();
-      if (num.value !== '' && n >= +num.min && n <= total) { if (n !== numero) motor.ir(motor.tipo === 'pdf' ? n : n + '%'); } else num.value = numero;
+      if (num.value !== '' && n >= +num.min && n <= total) { if (n !== numero) motor.ir(motor.porPaginas ? n : n + '%'); } else num.value = numero;
     };
     num.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); num.onchange(); caja().focus({ preventScroll: true }); } };
     al('.lec-bajar', async () => {

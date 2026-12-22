@@ -19,11 +19,22 @@ export default function motorEpub(casa) {
   let busca = null, aciertos = [];
   const N = () => libro.capitulos.length;
 
-  async function abrir({ archivo }) {
+  async function abrir({ archivo, paginas }) {
+    if (paginas?.length > 1) hojas = paginas.map((x) => { const [k, o] = String(x).split('.').map(Number); return { c: k - 1, o: o || 0 }; });
     bytes = archivo;
     libro = await abrirLibro(archivo);
     if (!vivo) libro.cerrar();
   }
+  // Un EPUB no tiene páginas. Si la web se las ha puesto (dónde empieza cada una, «capítulo.letra»), se cuenta por páginas, y si no, por porcentaje
+  let hojas = null;
+  const paginaEn = (k, o) => Math.max(1, hojas.findLastIndex((x) => x.c < k || (x.c === k && x.o <= o)) + 1);
+  // La página pedida puede empezar a media pantalla: mientras no se pase de ahí, es la que se dice
+  let pedida = null;
+  async function irAPagina(d, suave) {
+    await ir(destinoDe(d), suave);
+    if (hojas && typeof d === 'number') { pedida = { n: entre(1, Math.round(d), hojas.length), c: punto.c, o: punto.o }; alDia(); }
+  }
+  const pagina = () => (pedida?.c === punto.c && pedida.o === punto.o ? pedida.n : paginaEn(punto.c, punto.o));
   function cerrar() { vivo = false; turno++; vigia?.disconnect(); soltarTodo(); libro?.cerrar(); }
 
   // --- Un capítulo en su marco ---
@@ -152,9 +163,10 @@ export default function motorEpub(casa) {
   const recuadroEn = (m, x, i) => { for (; i < x.n.data.length; i++) { const r = rango(m, x, i, i + 1).getClientRects()[0]; if (r?.width) return r; } return null; };
   const elementoDe = (m, ancla) => (ancla ? m.d.getElementById(ancla) || m.d.getElementsByName(ancla)[0] : null);
 
-  // Los destinos: 12 (un capítulo), «12.3450» (una letra), «37%» o { c, ancla } (el índice y los enlaces del libro)
+  // Los destinos: 12 (un capítulo, o una página si las hay), «12.3450» (una letra), «37%» o { c, ancla } (el índice y los enlaces del libro)
   function destinoDe(d) {
     if (d && typeof d === 'object') return d;
+    if (hojas && typeof d === 'number') { const x = hojas[entre(1, Math.round(d), hojas.length) - 1]; return { c: entre(0, x.c, N() - 1), o: x.o }; }
     if (typeof d === 'string' && d.endsWith('%')) {
       const x = entre(0, parseFloat(d) / 100 || 0, 1), k = Math.max(0, libro.capitulos.findLastIndex((y) => y.antes <= x));
       return { c: k, f: entre(0, (x - libro.capitulos[k].antes) / libro.capitulos[k].parte, 1) };
@@ -340,6 +352,13 @@ export default function motorEpub(casa) {
       }
     }
   }
+  // Lo primero que se encuentra desde el sitio en que se ha abierto
+  async function acercar() {
+    const x = aciertos.find((y) => y.c > punto.c || (y.c === punto.c && y.o >= punto.o));
+    if (!x) return;
+    await ir(x);
+    if (hojas) { pedida = { n: paginaEn(x.c, x.o), c: punto.c, o: punto.o }; alDia(); }
+  }
   function acierto(d) {
     const m = listos.get(c);
     if (!aciertos.length || !m) return;
@@ -366,22 +385,22 @@ export default function motorEpub(casa) {
       f = r?.height ? entre(0, (t.top + 8 - r.top) / r.height, 1) : 0;
     } else { principio = !c && !pag; final = c === N() - 1 && pag >= paginas - 1; f = (pag + 1) / paginas; }
     const porcentaje = final ? 100 : principio ? 0 : Math.min(99, Math.round((k.antes + k.parte * f) * 100));
-    return { numero: porcentaje, total: 100, principio, final, zoom: Math.round(z * 100), porcentaje, capitulo: c + 1, capitulos: N() };
+    return { numero: hojas ? (final ? hojas.length : principio ? 1 : pagina()) : porcentaje, total: hojas ? hojas.length : 100, principio, final, zoom: Math.round(z * 100), porcentaje, capitulo: c + 1, capitulos: N() };
   }
 
   return {
     tipo: 'epub', miniaturas: false,
     get dobleToque() { return !!libro?.fijo; },
-    abrir, cerrar, ponerModo, zoom, buscar, acierto, desplazado, enlace,
+    abrir, cerrar, ponerModo, zoom, buscar, acierto, acercar, desplazado, enlace,
     empezar(e, destino) {
       const [a, b] = limites();
       modo = e.m || modo; z = entre(a, +e.z || 1, b);
-      const d = destinoDe(destino ?? e.p ?? 1);
+      const que = destino ?? e.p ?? 1, d = destinoDe(que);
       punto = { c: d.c, o: d.o || 0 };
       if (modo === 'seguida') columna();
-      return ir(d);
+      return irAPagina(que);
     },
-    ir: (d) => ir(d, true),
+    ir: (d) => irAPagina(d, true),
     tema: rehacer, redimensionar: rehacer,
     siguiente: () => pasar(1), anterior: () => pasar(-1),
     paso: (d) => zoom(z + d * (libro.fijo ? .5 : .1)), normal: () => zoom(1),
@@ -400,7 +419,8 @@ export default function motorEpub(casa) {
       return aqui;
     },
     destinoDe: (x) => ({ c: x.c, ancla: x.ancla }),
-    rotuloDe: (x) => Math.round(libro.capitulos[x.c].antes * 100) + ' %',
+    get porPaginas() { return !!hojas; },
+    rotuloDe: (x) => (hojas ? String(paginaEn(x.c, 0)) : Math.round(libro.capitulos[x.c].antes * 100) + ' %'),
     estado: () => ({ p: `${punto.c + 1}.${punto.o}`, m: modo, z }),
     datos: async () => new Blob([bytes], { type: 'application/epub+zip' }),
     ladoIzquierdo: (x) => { const r = mesa.getBoundingClientRect(); return x < r.left + r.width * (dos ? .5 : 1 / 3); },

@@ -395,6 +395,7 @@ export default function motorPdf(casa) {
       return { numero: v[0], total: n, principio: v[0] <= 1, final: v.at(-1) >= n, zoom: Math.round(z * 100), porcentaje: Math.round(v.at(-1) / n * 100), vistas: v };
     },
     enIndice: () => { let aqui = -1; indice.forEach((x, i) => { if (x.p <= visibles().at(-1)) aqui = i; }); return aqui; },
+    porPaginas: true,
     destinoDe: (entrada) => entrada.p,
     rotuloDe: (entrada) => String(entrada.p),
     estado: () => ({ p: visibles()[0], m: modo, z, x: parte(mesa.scrollLeft, mesa.scrollWidth, mesa.clientWidth), y: parte(mesa.scrollTop, mesa.scrollHeight, mesa.clientHeight) }),

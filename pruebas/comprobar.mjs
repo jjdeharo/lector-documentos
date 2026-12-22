@@ -44,8 +44,8 @@ async function probar(nav, movil) {
       let l = await lugar(); es('PDF: empieza en la 1', l.numero === 1 && l.principio, l);
       await axe('PDF');
       await p.keyboard.press('ArrowRight'); es('PDF: la flecha pasa página', await hasta(() => L.lugar.numero === 2), await lugar());
-      await p.evaluate(() => L.ir(5)); await quieto(600);
-      es('PDF: el texto llega al lector de pantalla', await p.locator('.lec-texto').count() > 0);
+      await p.evaluate(() => L.ir(5));
+      es('PDF: el texto llega al lector de pantalla', await hasta(() => document.querySelector('.lec-texto'))); await quieto();
       await p.locator('.lec-a-indice').click(); await quieto(); await axe('índice del PDF');
       await p.locator('#lec-tab-paginas').click(); es('PDF: miniaturas', await hasta(() => document.querySelector('.lec-mini canvas')));
       await p.locator('.lec-cerrar-indice').click();
@@ -77,6 +77,13 @@ async function probar(nav, movil) {
       await p.keyboard.press('End'); es('EPUB: Fin lleva al final', await hasta(() => L.lugar.final && L.lugar.porcentaje === 100), await lugar());
       await p.evaluate(() => L.ir('50%')); await hasta(() => L.lugar.porcentaje > 45 && L.lugar.porcentaje < 55); const medio = await lugar();
       es('EPUB: al 50 %', Math.abs(medio.porcentaje - 50) < 4, medio);
+      // Con las páginas que ponga la web
+      await p.locator('.lec-cerrar').click(); await abrir(EPUB, { id: 'conpaginas', paginas: ['1.0', '2.0', '3.0', '4.0', '4.9000', '6.0'], destino: 5 });
+      es('EPUB por páginas: abre en la suya', (await lugar()).numero === 5 && (await lugar()).total === 6 && await p.locator('.lec-total').textContent() === '/ 6', await lugar());
+      await p.locator('.lec-pie input').fill('2'); await p.locator('.lec-pie input').press('Enter'); es('EPUB por páginas: va a la que se escribe', await hasta(() => L.lugar.capitulo === 2 && L.lugar.numero === 2), await lugar());
+      await p.locator('.lec-cerrar').click(); await abrir(EPUB, { id: 'conpaginas', paginas: ['1.0', '4.0', '6.0'], destino: 2, buscar: 'longaniza' });
+      es('EPUB: abierto con algo que buscar, llega hasta ello', await hasta(() => { const t = document.querySelector('.lec-mesa').getBoundingClientRect(); return L.lugar.numero === 2 && [...document.querySelectorAll('.a-la-vista .lec-marca')].some((x) => { const r = x.getBoundingClientRect(); return r.left >= t.left && r.right <= t.right; }); }), await lugar());
+      await p.locator('.lec-cerrar').click(); await abrir(EPUB, { destino: medio.estado.p, estado: { m: 'libro', z: 1 } });
       for (const s of movil ? ['+', '-'] : ['+', '+', '+', '-', '-', '-']) { await p.keyboard.press(s); await quieto(); }
       es('EPUB: cambiar la letra no mueve el sitio', (await lugar()).estado.p === medio.estado.p, [medio.estado, (await lugar()).estado]);
       await p.locator('[data-modo=seguida]').click(); await quieto(900);

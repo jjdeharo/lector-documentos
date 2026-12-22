@@ -70,7 +70,7 @@ lector.abrir({ archivo: 'libros/mi-libro.epub', titulo: 'Mi libro' });
 | `alAbrir(documento)` | | Ya se ve |
 | `alCambiar(lugar, documento)` | | Ha cambiado el sitio, el tamaño o el modo. `lugar`: `{ id, estado, numero, total, principio, final, zoom, porcentaje }` |
 | `alAspecto({ papel, tema, imagenesEnColor })` | | Se ha elegido otra página |
-| `alCerrar(documento)` | | Se ha cerrado |
+| `alCerrar(documento, conBoton)` | | Se ha cerrado. `conBoton`: con el botón de cerrar, y no con Escape, con `volver` o desde la web |
 | `alFallar(error, documento)` | | No se ha podido abrir. Quien lee ya ve el aviso, con el enlace al archivo |
 
 ### Lo que recibe `abrir`
@@ -82,10 +82,11 @@ lector.abrir({ archivo: 'libros/mi-libro.epub', titulo: 'Mi libro' });
 | `titulo`, `lengua`, `nombre` | El título, la lengua del documento y el nombre con que se descarga |
 | `id` | Con qué nombre se recuerda (si falta, la dirección) |
 | `estado` | Dónde se quedó: el `estado` que dio `alCambiar`, tal cual. Para quien prefiera guardarlo por su cuenta |
-| `destino` | Dónde se abre, por delante de `estado`: en un PDF, el número de página; en un EPUB, `'40%'`, el número de capítulo, o la posición `'capítulo.letra'` |
+| `destino` | Dónde se abre, por delante de `estado`: en un PDF, el número de página; en un EPUB, `'40%'`, el número de capítulo (o de página, si se dan `paginas`), o la posición `'capítulo.letra'` |
 | `buscar` | Se abre con esto ya buscado |
 | `indice`, `textos` | En un PDF, si los tienes preparados: `[{ t: 'Título', p: 3, n: 1 }]` (`n`, el nivel) y el texto de cada página. Ahorran sacarlos del archivo |
-| `datos` | Lo mismo, en una dirección a un JSON o en una promesa: `{ indice, textos }` |
+| `paginas` | En un EPUB, si quieres que se cuente por páginas y no por porcentaje: dónde empieza cada una, `['1.0', '1.1800', …]` (capítulo y letra). `destino` puede ser entonces el número de página |
+| `datos` | Lo mismo, en una dirección a un JSON o en una promesa: `{ indice, textos, paginas }` |
 
 `crearLector` devuelve `abrir`, `cerrar`, `ir(destino)`, `nota(texto)`, `ponerIdioma`, `ponerTema`, `ponerAspecto({ papel, imagenesEnColor })` y,
 para consultar, `abierto`, `lugar` y `ventana`.

@@ -170,6 +170,12 @@
 .lec:not(.pie-arriba):has(.texto) .lec-marco { margin-block: 8px 68px; }
 .lec.max:has(.texto) .lec-marco { margin: 8px auto; }
 @media (max-width: 640px) { .lec:not(.max):has(.texto) .lec-pasar { top: auto; bottom: 14px; margin: 0; opacity: 1; } } /* a los lados de la barra, para no tapar el texto */
+@media (max-width: 399px) { /* que quepa entre las dos flechas */
+  .lec:has(.texto) .lec-pasar { width: 40px; height: 40px; bottom: 16px; } .lec:has(.texto) .lec-ant { left: 4px; } .lec:has(.texto) .lec-sig { right: 4px; }
+  .lec:has(.texto) .lec-pie { gap: 3px; padding-inline: 4px; } .lec:has(.texto) .lec-pie i { display: none; }
+  .lec:has(.texto) .lec-pie input { width: 40px; padding: 0; } .lec:has(.texto) .lec-total { padding: 0; font-size: .78rem; }
+  .lec:has(.texto) .lec-cien { min-width: 0; padding: 0 3px; font-size: .78rem; } .lec:has(.texto) .lec-modos button { padding: 0 9px; }
+}
 .lec-mesa { overflow-anchor: none; }
 .lec-mesa.sobre-enlace .lec-hoja { cursor: pointer; }
 .lec-mesa.sobre-enlace.arrastre .lec-hoja, .lec-mesa.arrastre .lec-hoja { cursor: grabbing; }

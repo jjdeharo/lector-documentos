@@ -24,7 +24,7 @@ teclado, cada enlace lleva encima otro invisible, `.lec-salto`, porque Safari no
 **La posición** es `capítulo.letra` (`12.3450`): la letra número 3450 del texto del capítulo 12. No depende del tamaño de la pantalla ni de la letra, y por eso al cambiarlos se sigue en el mismo sitio. La
 búsqueda usa la misma cuenta, así que el texto en que se busca tiene que ser el mismo que se enseña; una prueba lo comprueba.
 
-**El porcentaje** reparte el libro según lo que ocupa cada capítulo en el archivo, sin tener que maquetarlo entero.
+**El porcentaje** reparte el libro según lo que ocupa cada capítulo en el archivo, sin tener que maquetarlo entero. Una web que necesite páginas (para citar o para sus resultados de búsqueda) puede dar dónde empieza cada una con `paginas`, y entonces se cuenta por ellas.
 
 ## Seguridad
 
