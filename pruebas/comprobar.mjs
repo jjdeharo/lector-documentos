@@ -112,6 +112,7 @@ async function probar(nav, movil) {
       await p.locator('.lec-a-indice').click(); await p.locator('#lec-entradas button', { hasText: 'La nota' }).click(); await hasta(() => L.lugar.capitulo === 2); await quieto();
       es('el índice lleva dentro de un capítulo', await visible());
       if (await p.locator('.lec-indice').isHidden()) await p.locator('.lec-a-indice').click();
+      es('la entrada de dentro de un capítulo dice por dónde cae', await hasta(() => { const [, dos, nota] = [...document.querySelectorAll('#lec-entradas small')].map((x) => parseInt(x.textContent)); return nota > dos + 15 && nota < 90; }), await p.locator('#lec-entradas').innerText());
       es('el índice marca la entrada en que se está', (await p.locator('#lec-entradas [aria-current]').textContent()).startsWith('La nota'), await p.locator('#lec-entradas').textContent());
       await p.locator('.lec-cerrar-indice').click(); await p.evaluate(() => L.ir(1)); await quieto(500);
       // El tamaño de la letra vale también cuando el libro la da en píxeles

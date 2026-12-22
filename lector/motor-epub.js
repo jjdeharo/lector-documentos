@@ -32,7 +32,8 @@ export default function motorEpub(casa) {
   let pedida = null;
   async function irAPagina(d, suave) {
     await ir(destinoDe(d), suave);
-    if (hojas && typeof d === 'number') { pedida = { n: entre(1, Math.round(d), hojas.length), c: punto.c, o: punto.o }; alDia(); }
+    const n = !hojas ? 0 : typeof d === 'number' ? entre(1, Math.round(d), hojas.length) : d?.o !== undefined ? paginaEn(d.c, d.o) : 0;
+    if (n) { pedida = { n, c: punto.c, o: punto.o }; alDia(); }
   }
   const pagina = () => (pedida?.c === punto.c && pedida.o === punto.o ? pedida.n : paginaEn(punto.c, punto.o));
   function cerrar() { vivo = false; turno++; vigia?.disconnect(); soltarTodo(); libro?.cerrar(); }
@@ -255,7 +256,7 @@ export default function motorEpub(casa) {
       const m = await cargar(d.c);
       if (!m || suTurno !== turno) return;
       const r = m.vista ? null : d.ancla ? elementoDe(m, d.ancla)?.getClientRects()[0] || (elementoDe(m, d.ancla) && recuadroTras(m, elementoDe(m, d.ancla))) : d.o ? recuadro(m, d.o) : null;
-      const y = d.fin ? m.padre.offsetHeight : d.f != null ? d.f * m.padre.offsetHeight : r ? r.top - (d.o && suave ? mesa.clientHeight / 3 : 2) : 0;
+      const y = d.fin ? m.padre.offsetHeight : d.f != null ? d.f * m.padre.offsetHeight : r ? r.top - (d.o && !d.ancla && suave ? mesa.clientHeight / 3 : 2) : 0;
       mesa.scrollTop += m.padre.getBoundingClientRect().top + y - mesa.getBoundingClientRect().top;
     } finally { recolocando--; }
     if (suTurno !== turno) return;
@@ -418,9 +419,21 @@ export default function motorEpub(casa) {
       libro.indice.forEach((x, i) => { if (x.c < c || (x.c === c && (!x.ancla || yaPasada(x)))) aqui = i; });
       return aqui;
     },
-    destinoDe: (x) => ({ c: x.c, ancla: x.ancla }),
+    destinoDe: (x) => ({ c: x.c, ancla: x.ancla, ...(x.ancla && x.o !== undefined && { o: x.o }) }),
     get porPaginas() { return !!hojas; },
-    rotuloDe: (x) => (hojas ? String(paginaEn(x.c, 0)) : Math.round(libro.capitulos[x.c].antes * 100) + ' %'),
+    rotuloDe: (x) => (hojas ? String(paginaEn(x.c, x.o || 0)) : Math.round((libro.capitulos[x.c].antes + libro.capitulos[x.c].parte * (x.f || 0)) * 100) + ' %'),
+    // En qué letra (o) y en qué parte (f) de su capítulo empieza cada entrada que apunta dentro de él. Hay que leer esos capítulos
+    async situarIndice() {
+      const dentro = libro.indice.filter((x) => x.ancla && x.o === undefined);
+      for (const k of new Set(dentro.map((x) => x.c))) {
+        const d = await libro.capitulo(k).then((x) => x.doc, () => null), { s, nodos } = d ? corridoHtml(d.body) : { s: '', nodos: [] };
+        for (const x of dentro) if (x.c === k) {
+          const e = d && elementoDe({ d }, x.ancla), n = e && nodos.find(({ n }) => e.contains(n) || e.compareDocumentPosition(n) & 4);
+          x.o = n ? n.desde : e ? s.length : 0; x.f = s ? x.o / s.length : 0;
+        }
+      }
+      return dentro.length > 0;
+    },
     estado: () => ({ p: `${punto.c + 1}.${punto.o}`, m: modo, z }),
     datos: async () => new Blob([bytes], { type: 'application/epub+zip' }),
     ladoIzquierdo: (x) => { const r = mesa.getBoundingClientRect(); return x < r.left + r.width * (dos ? .5 : 1 / 3); },

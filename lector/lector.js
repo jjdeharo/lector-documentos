@@ -264,6 +264,10 @@ export function crearLector(opciones = {}) {
       const entrada = (i, n, t, rotulo, l = '') => `<button type="button" class="n${n}" data-i="${i}"><span${l && ` lang="${esc(l)}"`}>${esc(t)}</span><small>${esc(rotulo)}</small></button>`;
       e.innerHTML = indice.length ? (motor.tipo === 'pdf' && indice[0].p > 1 ? entrada(-1, 1, T('principio'), '1') : '')
         + indice.map((x, i) => entrada(i, x.n, x.t, motor.rotuloDe(x), D.lengua || motor.lengua?.())).join('') : `<p>${esc(T('sin_indice'))}</p>`;
+      const suyo = motor;
+      motor.situarIndice?.().then((hay) => {
+        if (hay && motor === suyo) for (const b of e.querySelectorAll('button')) if (indice[b.dataset.i]) b.querySelector('small').textContent = motor.rotuloDe(indice[b.dataset.i]);
+      });
     }
     if (cual === 'paginas' && !m.childElementCount) {
       m.style.setProperty('--forma', motor.forma().toFixed(3));
