@@ -23,6 +23,10 @@ La página `index.html` es la presentación: deja probarlo, explica cómo ponerl
 
 ## Ponerlo en tu web
 
+**Con una IA:** en [la página del lector](https://jjdeharo.github.io/lector-documentos/) hay un texto para copiar y pegárselo a la IA con la que haces tu web.
+
+**A mano:**
+
 1. [Descarga el lector](https://github.com/jjdeharo/lector-documentos/releases/latest/download/lector.zip) y descomprímelo: sale la carpeta `lector`.
 2. Copia esa carpeta en tu web, junto a la página donde están los enlaces a tus documentos.
 3. Pega esto en la página, con los nombres de tus archivos:
@@ -49,7 +53,7 @@ Con variables, en tu hoja de estilos:
 .lector-documentos.tema-oscuro { --lector-barra: #3d0f1f; }
 ```
 
-Todas, y qué pinta cada una, en [docs/aspecto.md](docs/aspecto.md).
+Todas, y qué pinta cada una, en [docs/aspecto.md](https://github.com/jjdeharo/lector-documentos/blob/main/docs/aspecto.md).
 
 ## Con más control
 

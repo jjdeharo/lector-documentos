@@ -43,7 +43,12 @@ export const DEMO = {
   "bajar": "Descargar el lector",
   "p2": "<strong>Copia la carpeta <code>lector</code></strong> en tu web, junto a la página donde están los enlaces a tus documentos.",
   "p3": "<strong>Pega este código en esa página</strong> y cambia los nombres por los de tus archivos. Lo que hace que un enlace se abra en el lector es la palabra <code>data-lector</code>.",
-  "necesita": "Hace falta una web en la que puedas subir archivos y tocar el código de las páginas."
+  "necesita": "Hace falta una web en la que puedas subir archivos y tocar el código de las páginas.",
+  "ia_h": "Con una IA",
+  "ia_t": "Copia este texto y pégaselo a la IA con la que haces tu web (Claude, ChatGPT, Gemini…). Ella pone el lector y le da los colores de tu página.",
+  "ia_copiar": "Copiar el texto",
+  "mano": "A mano",
+  "encargo": "Quiero que los documentos PDF y EPUB de mi web se lean dentro de ella con «Lector de documentos», de Juan José de Haro (licencia MIT).\n\nInstrucciones (léelas antes de empezar): https://raw.githubusercontent.com/jjdeharo/lector-documentos/main/README.md\nDescarga, con la carpeta «lector»: https://github.com/jjdeharo/lector-documentos/releases/latest/download/lector.zip\n\n1. Copia la carpeta «lector» en mi web, sin cambiar nada de dentro.\n2. Haz que los enlaces a mis PDF y EPUB se abran en el lector.\n3. Ponle los colores y la letra de mi web con las variables que explican las instrucciones.\n4. Comprueba que se abre un documento, también en el móvil.\n\nSi no puedes leer las instrucciones, descargar el archivo o cambiar mi web, no te lo inventes: dime qué tengo que hacer o pasarte yo."
  },
  "ca": {
   "titulo": "Un lector de PDF i EPUB per al teu web",
@@ -87,7 +92,12 @@ export const DEMO = {
   "bajar": "Baixar el lector",
   "p2": "<strong>Copia la carpeta <code>lector</code></strong> al teu web, al costat de la pàgina on hi ha els enllaços als teus documents.",
   "p3": "<strong>Enganxa aquest codi en aquella pàgina</strong> i canvia els noms pels dels teus fitxers. El que fa que un enllaç s’obri al lector és la paraula <code>data-lector</code>.",
-  "necesita": "Cal un web on puguis pujar fitxers i tocar el codi de les pàgines."
+  "necesita": "Cal un web on puguis pujar fitxers i tocar el codi de les pàgines.",
+  "ia_h": "Amb una IA",
+  "ia_t": "Copia aquest text i enganxa’l a la IA amb què fas el teu web (Claude, ChatGPT, Gemini…). Ella hi posa el lector i li dona els colors de la teva pàgina.",
+  "ia_copiar": "Copiar el text",
+  "mano": "A mà",
+  "encargo": "Vull que els documents PDF i EPUB del meu web s’hi llegeixin a dins amb «Lector de documentos», de Juan José de Haro (llicència MIT).\n\nInstruccions (llegeix-les abans de començar): https://raw.githubusercontent.com/jjdeharo/lector-documentos/main/README.md\nBaixada, amb la carpeta «lector»: https://github.com/jjdeharo/lector-documentos/releases/latest/download/lector.zip\n\n1. Copia la carpeta «lector» al meu web, sense canviar res de dins.\n2. Fes que els enllaços als meus PDF i EPUB s’obrin al lector.\n3. Posa-li els colors i la lletra del meu web amb les variables que expliquen les instruccions.\n4. Comprova que s’obre un document, també al mòbil.\n\nSi no pots llegir les instruccions, baixar el fitxer o canviar el meu web, no t’ho inventis: digues-me què he de fer o passar-te jo."
  },
  "gl": {
   "titulo": "Un lector de PDF e EPUB para a túa web",
@@ -131,7 +141,12 @@ export const DEMO = {
   "bajar": "Descargar o lector",
   "p2": "<strong>Copia o cartafol <code>lector</code></strong> na túa web, a carón da páxina onde están as ligazóns aos teus documentos.",
   "p3": "<strong>Pega este código nesa páxina</strong> e cambia os nomes polos dos teus ficheiros. O que fai que unha ligazón se abra no lector é a palabra <code>data-lector</code>.",
-  "necesita": "Cómpre unha web na que poidas subir ficheiros e tocar o código das páxinas."
+  "necesita": "Cómpre unha web na que poidas subir ficheiros e tocar o código das páxinas.",
+  "ia_h": "Cunha IA",
+  "ia_t": "Copia este texto e pégallo á IA coa que fas a túa web (Claude, ChatGPT, Gemini…). Ela pon o lector e dálle as cores da túa páxina.",
+  "ia_copiar": "Copiar o texto",
+  "mano": "A man",
+  "encargo": "Quero que os documentos PDF e EPUB da miña web se lean dentro dela con «Lector de documentos», de Juan José de Haro (licenza MIT).\n\nInstrucións (léeas antes de comezar): https://raw.githubusercontent.com/jjdeharo/lector-documentos/main/README.md\nDescarga, co cartafol «lector»: https://github.com/jjdeharo/lector-documentos/releases/latest/download/lector.zip\n\n1. Copia o cartafol «lector» na miña web, sen cambiar nada de dentro.\n2. Fai que as ligazóns aos meus PDF e EPUB se abran no lector.\n3. Ponlle as cores e a letra da miña web coas variables que explican as instrucións.\n4. Comproba que se abre un documento, tamén no móbil.\n\nSe non podes ler as instrucións, descargar o ficheiro ou cambiar a miña web, non o inventes: dime que teño que facer ou pasarche eu."
  },
  "eu": {
   "titulo": "PDF eta EPUB irakurgailu bat zure webgunerako",
@@ -175,7 +190,12 @@ export const DEMO = {
   "bajar": "Deskargatu irakurgailua",
   "p2": "<strong>Kopiatu <code>lector</code> karpeta</strong> zure webgunean, zure dokumentuen estekak dituen orriaren ondoan.",
   "p3": "<strong>Itsatsi kode hau orri horretan</strong> eta aldatu izenak zure fitxategien izenekin. Esteka bat irakurgailuan irekitzea <code>data-lector</code> hitzak egiten du.",
-  "necesita": "Fitxategiak igotzeko eta orrien kodea ukitzeko aukera ematen duen webgune bat behar da."
+  "necesita": "Fitxategiak igotzeko eta orrien kodea ukitzeko aukera ematen duen webgune bat behar da.",
+  "ia_h": "AA batekin",
+  "ia_t": "Kopiatu testu hau eta itsatsi zure webgunea egiteko erabiltzen duzun AAn (Claude, ChatGPT, Gemini…). Hark jarriko du irakurgailua, zure orriaren koloreekin.",
+  "ia_copiar": "Kopiatu testua",
+  "mano": "Eskuz",
+  "encargo": "Nire webguneko PDF eta EPUB dokumentuak bertan irakurtzea nahi dut, Juan José de Haroren «Lector de documentos» irakurgailuarekin (MIT lizentzia).\n\nArgibideak (irakurri hasi aurretik): https://raw.githubusercontent.com/jjdeharo/lector-documentos/main/README.md\nDeskarga, «lector» karpetarekin: https://github.com/jjdeharo/lector-documentos/releases/latest/download/lector.zip\n\n1. Kopiatu «lector» karpeta nire webgunean, barruko ezer aldatu gabe.\n2. Egin nire PDF eta EPUBen estekak irakurgailuan ireki daitezen.\n3. Jarri nire webgunearen koloreak eta letra, argibideek azaltzen dituzten aldagaiekin.\n4. Egiaztatu dokumentu bat irekitzen dela, mugikorrean ere bai.\n\nEzin baduzu argibiderik irakurri, fitxategia deskargatu edo nire webgunea aldatu, ez asmatu: esan zer egin edo zer eman behar dizudan."
  },
  "en": {
   "titulo": "A PDF and EPUB reader for your website",
@@ -219,6 +239,11 @@ export const DEMO = {
   "bajar": "Download the reader",
   "p2": "<strong>Copy the <code>lector</code> folder</strong> into your website, next to the page with the links to your documents.",
   "p3": "<strong>Paste this code into that page</strong> and change the names to those of your files. The word <code>data-lector</code> is what makes a link open in the reader.",
-  "necesita": "You need a website where you can upload files and edit the code of the pages."
+  "necesita": "You need a website where you can upload files and edit the code of the pages.",
+  "ia_h": "With an AI",
+  "ia_t": "Copy this text and paste it into the AI you use to build your website (Claude, ChatGPT, Gemini…). It will add the reader and give it your page’s colours.",
+  "ia_copiar": "Copy the text",
+  "mano": "By hand",
+  "encargo": "I want the PDF and EPUB documents on my website to be read inside it with “Lector de documentos”, by Juan José de Haro (MIT licence).\n\nInstructions, in Spanish (read them before you start): https://raw.githubusercontent.com/jjdeharo/lector-documentos/main/README.md\nDownload, with the “lector” folder: https://github.com/jjdeharo/lector-documentos/releases/latest/download/lector.zip\n\n1. Copy the “lector” folder into my website without changing anything inside it.\n2. Make the links to my PDF and EPUB files open in the reader.\n3. Give it my website’s colours and typeface with the variables explained in the instructions.\n4. Check that a document opens, on a mobile phone too.\n\nIf you cannot read the instructions, download the file or change my website, do not make it up: tell me what I need to do or give you."
  }
 };

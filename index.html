@@ -20,6 +20,7 @@
   .mandos input[type=color] { width: 56px; height: 34px; padding: 2px; border: 1px solid var(--raya); border-radius: 6px; background: var(--caja); } select { min-height: 38px; font: inherit; background: var(--caja); color: inherit; border: 1px solid var(--raya); border-radius: 6px; max-width: 9.5rem; }
   pre { overflow: auto; margin: .8rem 0; padding: 1rem; border: 1px solid var(--raya); border-radius: 10px; background: var(--caja); font-size: .9rem; line-height: 1.5; }
   .pasos { padding: 0; list-style: none; counter-reset: paso; } .pasos li { position: relative; counter-increment: paso; margin: 1.4rem 0; padding-left: 3.2rem; } .pasos li::before { content: counter(paso); position: absolute; left: 0; top: -.2rem; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--acento); color: var(--papel); font-weight: 700; display: grid; place-items: center; } .pasos p { margin: 0 0 .8rem; }
+  h3 { margin: 2rem 0 .4rem; font-size: 1.12rem; } .encargo { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; }
   .principal { border-color: var(--acento); background: var(--acento); color: var(--papel); font-weight: 600; }
   @media (max-width: 480px) { .pasos li { padding-left: 0; } .pasos li::before { position: static; margin-bottom: .5rem; } }
   footer { border-top: 1px solid var(--raya); color: var(--suave); font-size: .92rem; } footer p { max-width: none; margin: .4rem 0; }
@@ -40,10 +41,15 @@
   <p data-t="nosale"></p>
   <h2 data-t="poner"></h2>
   <p data-t="necesita"></p>
+  <h3 data-t="ia_h"></h3>
+  <p data-t="ia_t"></p>
+  <pre class="encargo" tabindex="0" id="encargo" data-t="encargo"></pre>
+  <button type="button" class="principal" data-copia="#encargo" data-t="ia_copiar"></button> <span role="status"></span>
+  <h3 data-t="mano"></h3>
   <ol class="pasos">
     <li><p data-t="p1"></p><a class="boton principal" href="https://github.com/jjdeharo/lector-documentos/releases/latest/download/lector.zip" data-t="bajar"></a></li>
     <li><p data-t="p2"></p></li>
-    <li><p data-t="p3"></p><pre tabindex="0"><code id="codigo"></code></pre><button type="button" id="copiar" data-t="copiar"></button> <span id="copiado" role="status"></span></li>
+    <li><p data-t="p3"></p><pre tabindex="0"><code id="codigo"></code></pre><button type="button" data-copia="#codigo" data-t="copiar"></button> <span role="status"></span></li>
   </ol>
   <h2 data-t="colores"></h2>
   <p data-t="colores_t"></p>
@@ -86,14 +92,14 @@ function pintar() {
 function traducir() {
   document.documentElement.lang = idioma; $('#idioma').value = idioma; lector.ponerIdioma(idioma); document.title = DEMO[idioma].titulo;
   for (const e of document.querySelectorAll('[data-t]')) e.innerHTML = DEMO[idioma][e.dataset.t].replace(/\{(\w+)\}/g, (_, k) => ENLACES[k]);
-  $('#version').textContent = DEMO[idioma].version + ' ' + VERSION; $('#copiado').textContent = '';
+  $('#version').textContent = DEMO[idioma].version + ' ' + VERSION;
   mandos(); pintar();
 }
 traducir();
 $('#idioma').onchange = (e) => { idioma = e.target.value; traducir(); };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-abre]'); if (b) lector.abrir({ archivo: b.dataset.abre, titulo: b.dataset.titulo }); });
 $('input[type=file]').onchange = (e) => { const [f] = e.target.files; if (f) lector.abrir({ archivo: f }); e.target.value = ''; };
-$('#copiar').onclick = async () => { await navigator.clipboard.writeText($('#codigo').textContent); $('#copiado').textContent = DEMO[idioma].copiado; };
+for (const b of document.querySelectorAll('[data-copia]')) b.onclick = async () => { const dice = b.nextElementSibling; await navigator.clipboard.writeText($(b.dataset.copia).textContent); dice.textContent = DEMO[idioma].copiado; setTimeout(() => { dice.textContent = ''; }, 2500); };
 </script>
 </body>
 </html>
