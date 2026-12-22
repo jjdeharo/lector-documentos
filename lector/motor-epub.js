@@ -110,6 +110,7 @@ export default function motorEpub(casa, formato = EPUB) {
         ${enPaginas ? `width: ${w}px !important; height: ${h}px !important; padding: ${arriba}px ${lado}px !important; column-count: ${dos ? 2 : 1} !important; column-width: auto !important; column-gap: ${lado * 2}px !important; column-fill: auto !important;`
     : `width: ${w}px !important; height: auto !important; display: flow-root !important; padding: 24px ${lado}px !important; column-count: auto !important;`} }
       img, svg, video { max-width: 100% !important; ${enPaginas ? `max-height: ${h - arriba * 2}px !important;` : ''} object-fit: contain; break-inside: avoid; } img { height: auto; }
+      body, p, li, dd, blockquote { -webkit-hyphens: auto !important; hyphens: auto !important; } h1, h2, h3, h4, h5, h6, pre, code, th { -webkit-hyphens: manual !important; hyphens: manual !important; }
       pre { white-space: pre-wrap !important; } table { max-width: 100% !important; } h1, h2, h3, h4, h5, h6 { break-after: avoid; } p { orphans: 2; widows: 2; } ${oscuro}`;
     Object.assign(m.f.style, { width: w + 'px', height: enPaginas ? h + 'px' : '10px', transform: '', transformOrigin: '' });
     m.d.documentElement.scrollLeft = m.d.documentElement.scrollTop = 0;
@@ -190,10 +191,14 @@ export default function motorEpub(casa, formato = EPUB) {
   // --- Como un libro: el capítulo que se lee y, preparados y sin verse, los de al lado ---
   function medidas() {
     const W = mesa.clientWidth, H = mesa.clientHeight, movil = W < 820, ampliada = caja.classList.contains('max');
-    if (modo === 'seguida') return { w: Math.floor(Math.min(W - (movil ? 0 : 120), 860)), h: H };
-    dos = !libro.fijo && W > 900 && W > H * 1.15;
+    // Con la letra grande se ensancha también la hoja, hasta donde llegue la ventana (la de diseño fijo ya crece entera en «hueco»)
+    const mas = libro.fijo ? 1 : Math.max(1, z);
+    if (modo === 'seguida') return { w: Math.floor(Math.min(W - (movil ? 0 : 120), 860 * mas)), h: H };
     const h = H - (ampliada ? 16 : caja.classList.contains('pie-arriba') ? 60 : 76), ancho = W - (movil ? 16 : 150);
-    return { w: 2 * Math.floor((dos ? Math.min(ancho, h * 1.7, 1500) : Math.min(ancho, 780)) / 2), h: Math.floor(h) };
+    const doble = Math.min(ancho, Math.min(h * 1.7, 1500) * mas);
+    // Dos páginas solo mientras, con la letra agrandada, en cada renglón sigan cabiendo unas 40 letras (una mide unos 8,5 px al 100 %)
+    dos = !libro.fijo && W > 900 && W > H * 1.15 && (z <= 1 || (doble / 2 - 2 * entre(16, doble * .045, 64)) / (8.5 * z) >= 40);
+    return { w: 2 * Math.floor((dos ? doble : Math.min(ancho, 780 * mas)) / 2), h: Math.floor(h) };
   }
   // El hueco de una página de diseño fijo: lo que cabe, por el tamaño elegido
   function hueco(m, { w, h }) {

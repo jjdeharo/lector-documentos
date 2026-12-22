@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.3.2 (22-12-2026)
+
+- En un EPUB, y en un Markdown, al subir el tamaño se ensancha también la hoja, hasta donde llegue la ventana, y las dos páginas pasan a ser una cuando quedarían demasiado estrechas.
+- Las palabras se parten con guion al final del renglón, si el documento dice su idioma y el navegador sabe hacerlo.
+
 ## 1.3.1 (22-12-2026)
 
 - Los botones y las teclas de tamaño van de 10 en 10 % en todos los formatos. En los PDF y en los EPUB de diseño fijo iban de 50 en 50.

@@ -131,6 +131,13 @@ async function probar(nav, movil) {
       await p.locator('.lec-cerrar').click(); await abrir(EPUB, { destino: medio.estado.p, estado: { m: 'libro', z: 1 } });
       for (const s of movil ? ['+', '-'] : ['+', '+', '+', '-', '-', '-']) { await p.keyboard.press(s); await quieto(); }
       es('EPUB: cambiar la letra no mueve el sitio', (await lugar()).estado.p === medio.estado.p, [medio.estado, (await lugar()).estado]);
+      if (!movil) {
+        const hoja = () => p.evaluate(() => { const h = document.querySelector('.lec-hoja'); return { w: h.offsetWidth, dos: h.classList.contains('dos') }; }), una = await hoja();
+        for (let i = 0; i < 8; i++) await p.keyboard.press('+'); await quieto(600); const grande = await hoja();
+        es('EPUB: con la letra grande, la hoja se ensancha y pasa a una página', una.dos && !grande.dos && grande.w > una.w, [una, grande]);
+        for (let i = 0; i < 8; i++) await p.keyboard.press('-'); await quieto(600);
+        es('EPUB: y al volver, como estaba', JSON.stringify(await hoja()) === JSON.stringify(una), [una, await hoja()]);
+      }
       await p.locator('[data-modo=seguida]').click(); await quieto(900);
       const s = await lugar(); es('EPUB: al pasar a continua, el mismo sitio', Math.abs(valor(s.estado.p) - valor(medio.estado.p)) < 150, [medio.estado.p, s.estado.p]);
       await p.evaluate(() => { document.querySelector('.lec-mesa').scrollTop += 5000; }); await quieto(900);
