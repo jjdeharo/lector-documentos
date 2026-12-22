@@ -63,7 +63,8 @@ async function probar(nav, movil) {
       await p.locator('.lec-cerrar-indice').click();
       await buscar('intelligence'); es('PDF: señala lo buscado sin que la web dé los textos', await hasta(() => document.querySelector('.lec-marca')));
       await p.evaluate(() => { document.activeElement.blur(); document.querySelector('.lec').focus(); });
-      await p.keyboard.press('+'); await p.keyboard.press('+'); await quieto(600);
+      await p.keyboard.press('+'); es('PDF: el tamaño va de 10 en 10', (await lugar()).zoom === 110, (await lugar()).zoom);
+      for (let i = 0; i < 9; i++) await p.keyboard.press('+'); await quieto(600);
       await p.evaluate(() => { document.querySelector('.lec-mesa').scrollTop = 260; }); await quieto(500);
       const antes = await lugar(); es('PDF: amplía', antes.zoom === 200, antes.zoom);
       await p.locator('.lec-cerrar').click(); es('al cerrar se vacía', await p.evaluate(() => !L.ventana.open && !L.ventana.childElementCount));

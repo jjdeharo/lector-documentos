@@ -13,7 +13,7 @@ import { TEXTOS } from './textos.js';
 import { buscadorDeSerie } from './texto.js';
 import { imprimir } from './imprimir.js';
 
-export const VERSION = '1.3.0';
+export const VERSION = '1.3.1';
 const MOTORES = { pdf: () => import('./motor-pdf.js'), epub: () => import('./motor-epub.js'), md: () => import('./motor-md.js') };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

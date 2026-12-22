@@ -387,7 +387,7 @@ export default function motorPdf(casa) {
     },
     tema() {},
     redimensionar: () => mostrar(p, 0),
-    paso: (d) => zoom(z + d * .5),
+    paso: (d) => zoom(z + d * .1),
     normal: () => zoom(1),
     ampliarEn: (x, y) => (z > 1 ? zoom(1) : zoom(2.5, x, y)),
     fin: () => ir(n),

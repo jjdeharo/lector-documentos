@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.3.1 (22-12-2026)
+
+- Los botones y las teclas de tamaño van de 10 en 10 % en todos los formatos. En los PDF y en los EPUB de diseño fijo iban de 50 en 50.
+
 ## 1.3.0 (22-12-2026)
 
 - Botón de imprimir, en la barra y, en el móvil, en la información del documento. Un PDF sale con sus páginas tal cual; un EPUB o un Markdown, entero, con cada capítulo en su página, con sus imágenes y sus fórmulas. Mientras se prepara, dice cuánto falta.

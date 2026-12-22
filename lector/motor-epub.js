@@ -417,7 +417,7 @@ export default function motorEpub(casa, formato = EPUB) {
     ir: (d) => irAPagina(d, true),
     tema: rehacer, redimensionar: rehacer,
     siguiente: () => pasar(1), anterior: () => pasar(-1),
-    paso: (d) => zoom(z + d * (libro.fijo ? .5 : .1)), normal: () => zoom(1),
+    paso: (d) => zoom(z + d * .1), normal: () => zoom(1),
     ampliarEn: () => zoom(z > 1 ? 1 : 2.5),
     fin: () => ir({ c: N() - 1, fin: true }),
     arrastra: () => modo === 'seguida' || (libro.fijo && z > 1),
