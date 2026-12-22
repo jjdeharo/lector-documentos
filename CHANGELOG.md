@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.3.3 (22-12-2026)
+
+- En el móvil vuelven a estar los botones de quitar y poner tamaño. Hasta ahora solo se podía con el pellizco.
+
 ## 1.3.2 (22-12-2026)
 
 - En un EPUB, y en un Markdown, al subir el tamaño se ensancha también la hoja, hasta donde llegue la ventana, y las dos páginas pasan a ser una cuando quedarían demasiado estrechas.
