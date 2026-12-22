@@ -12,7 +12,7 @@ import { svg } from './iconos.js';
 import { TEXTOS } from './textos.js';
 import { buscadorDeSerie } from './texto.js';
 
-export const VERSION = '1.2.0';
+export const VERSION = '1.2.1';
 const MOTORES = { pdf: () => import('./motor-pdf.js'), epub: () => import('./motor-epub.js'), md: () => import('./motor-md.js') };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

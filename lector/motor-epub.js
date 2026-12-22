@@ -385,7 +385,9 @@ export default function motorEpub(casa, formato = EPUB) {
     let f, principio, final;
     if (modo === 'seguida') {
       const d = hoja.children[c], t = mesa.getBoundingClientRect(), r = d?.getBoundingClientRect();
-      principio = mesa.scrollTop < 8; final = mesa.scrollTop + mesa.clientHeight >= mesa.scrollHeight - 8;
+      // Lo que aún no se ha cargado ocupa un alto calculado, que puede quedarse corto: llegar abajo del todo no basta para dar el
+      // libro por acabado (salía «Seguir por el 100 %» en el capítulo 4 de 18). Tiene que verse además el último capítulo
+      principio = !c && mesa.scrollTop < 8; final = c === N() - 1 && mesa.scrollTop + mesa.clientHeight >= mesa.scrollHeight - 8;
       f = r?.height ? entre(0, (t.top + 8 - r.top) / r.height, 1) : 0;
     } else { principio = !c && !pag; final = c === N() - 1 && pag >= paginas - 1; f = (pag + 1) / paginas; }
     const porcentaje = final ? 100 : principio ? 0 : Math.min(99, Math.round((k.antes + k.parte * f) * 100));

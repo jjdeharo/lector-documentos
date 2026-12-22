@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.2.1 (22-12-2026)
+
+- En la lectura continua de un EPUB, «Seguir por el 100 %» salía a mitad del libro: el final solo se da en el último capítulo.
+
 ## 1.2.0 (22-12-2026)
 
 - Abre también Markdown, con índice, búsqueda, tablas, notas al pie y fórmulas de matemáticas y de química.

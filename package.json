@@ -1,6 +1,6 @@
 {
   "name": "lector-documentos",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Lector de PDF y EPUB para poner en cualquier página web, sin servidor y sin instalar nada",
   "type": "module",
   "license": "MIT",
