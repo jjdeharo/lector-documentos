@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 // El motor de los EPUB: enseña cada capítulo en su propio marco, repartido en páginas (una o dos columnas) o todos de corrido.
 // Lo que todo motor ofrece a lector.js está en docs/arquitectura.md.
 //

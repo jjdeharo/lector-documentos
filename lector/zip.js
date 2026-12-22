@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 // Lee un archivo ZIP (un EPUB lo es) con lo que ya trae el navegador, sin bibliotecas.
 // No admite ZIP64 (más de 4 GB) ni archivos ZIP con contraseña, que un EPUB no usa.
 

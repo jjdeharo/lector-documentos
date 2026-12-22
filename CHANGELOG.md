@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.1.1 (22-12-2026)
+
+- Licencia MIT, para que cualquier web pueda llevarlo. La presentación explica para qué sirve y cómo se pone.
+
 ## 1.1.0 (22-12-2026)
 
 - Botón de información: título entero, autoría, fecha, formato, páginas, tamaño, idioma y licencia, y copiar el enlace si la web lo da. En el móvil, descargar está ahí.

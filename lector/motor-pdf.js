@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 // El motor de los PDF: dibuja las páginas con pdf.js, como un libro (una o dos, pasando la hoja) o una debajo de otra.
 // Lo que todo motor ofrece a lector.js está en docs/arquitectura.md.
 import { corridoPdf } from './texto.js';

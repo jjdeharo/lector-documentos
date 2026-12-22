@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 // Los textos del lector, por idioma. Un nombre acabado en _pdf o _epub es la forma de ese texto para ese formato.
 // Para añadir un idioma, se copia un bloque entero y se traduce. Para cambiar un texto desde una web, no hace falta tocar este
 // archivo: opción «textos» de crearLector.

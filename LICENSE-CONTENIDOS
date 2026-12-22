@@ -1,9 +1,4 @@
-Los textos, los dibujos y las capturas de este índice se publican con la licencia
+Los textos de la documentación (README.md, CHANGELOG.md y la carpeta docs/), de Juan José de Haro, se publican con la licencia
 Creative Commons Reconocimiento-CompartirIgual 4.0 Internacional.
 Texto oficial: https://creativecommons.org/licenses/by-sa/4.0/legalcode.es
-No se aplica al material de otros que figura en los créditos de la página (https://jjdeharo.github.io/#creditos), que conserva su licencia.
-Los capítulos de Juan José de Haro en las publicaciones de ODITE (Asociación Espiral) de 2024, 2025 y 2026, en recursos/documentos/, se
-publican con la licencia de esas obras, CC BY 4.0: https://creativecommons.org/licenses/by/4.0/deed.es
-También en recursos/documentos/: «Redes sociales para la educación», «Diarios de aprendizaje» y «Llistes de verificació DUA», con CC BY 4.0, y «Qualitat
-d’un recurs educatiu obert», que traduce un documento del Cedec, con CC BY-SA 4.0. La cita de cada uno, con su DOI, está en su ficha.
-PDF.js, en recursos/pdfjs/, es de Mozilla, con licencia Apache 2.0 (recursos/pdfjs/LICENSE).
+Los dos documentos de ejemplos/ conservan la suya, que figura en el README.

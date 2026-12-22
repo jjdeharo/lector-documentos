@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 // Pone la versión de aquí en las webs que usan el lector: node herramientas/actualizar.mjs [carpeta…]
 // Sin carpetas, en las de webs.json (que no se publica: cada cual tiene las suyas). Con --mirar, solo dice cuál va atrasada.
 // La copia es exacta: si en una web se ha tocado el lector, avisa y no la pisa. Lo de cada web va en su CSS y en sus opciones.

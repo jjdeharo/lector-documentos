@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 // Lo que hay dentro de un EPUB: sus capítulos, su índice y sus recursos. No dibuja nada: de eso se ocupa motor-epub.js.
 //
 // Un EPUB es HTML ajeno, así que cada capítulo se limpia antes de enseñarlo: se le quitan los programas, lo que se ejecuta solo

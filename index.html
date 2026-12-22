@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- SPDX-License-Identifier: MIT -->
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lector de documentos: PDF y EPUB en cualquier web</title>
+<title>Un lector de PDF y EPUB para tu web</title>
 <meta name="description" content="Un lector de PDF y EPUB para poner en tu página web, sin servidor, sin instalar nada y con el aspecto que quieras.">
 <style>
   .lengua { display: block; text-align: right; font-size: .95rem; }
@@ -19,27 +19,35 @@
   .mandos { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .6rem 1.4rem; margin: 1rem 0; } .mandos label { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .mandos input[type=color] { width: 56px; height: 34px; padding: 2px; border: 1px solid var(--raya); border-radius: 6px; background: var(--caja); } select { min-height: 38px; font: inherit; background: var(--caja); color: inherit; border: 1px solid var(--raya); border-radius: 6px; max-width: 9.5rem; }
   pre { overflow: auto; margin: .8rem 0; padding: 1rem; border: 1px solid var(--raya); border-radius: 10px; background: var(--caja); font-size: .9rem; line-height: 1.5; }
+  .pasos { padding: 0; list-style: none; counter-reset: paso; } .pasos li { position: relative; counter-increment: paso; margin: 1.4rem 0; padding-left: 3.2rem; } .pasos li::before { content: counter(paso); position: absolute; left: 0; top: -.2rem; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--acento); color: var(--papel); font-weight: 700; display: grid; place-items: center; } .pasos p { margin: 0 0 .8rem; }
+  .principal { border-color: var(--acento); background: var(--acento); color: var(--papel); font-weight: 600; }
+  @media (max-width: 480px) { .pasos li { padding-left: 0; } .pasos li::before { position: static; margin-bottom: .5rem; } }
   footer { border-top: 1px solid var(--raya); color: var(--suave); font-size: .92rem; } footer p { max-width: none; margin: .4rem 0; }
 </style>
 </head>
 <body>
 <main>
   <label class="lengua"><span data-t="idioma"></span> <select id="idioma"><option value="es" lang="es">Castellano</option><option value="ca" lang="ca">Català</option><option value="gl" lang="gl">Galego</option><option value="eu" lang="eu">Euskara</option><option value="en" lang="en">English</option></select></label>
-  <h1 data-t="titulo">Lector de documentos</h1>
+  <h1 data-t="titulo">Un lector de PDF y EPUB para tu web</h1>
   <p data-t="intro"></p>
+  <h2 data-t="probar"></h2>
+  <p data-t="probar_t"></p>
   <div class="abrir">
-    <button type="button" data-abre="ejemplos/lazarillo-de-tormes-es.epub" data-titulo="Lazarillo de Tormes" data-t="epub"></button>
     <button type="button" data-abre="ejemplos/artificial-intelligence-science-education-en.pdf" data-titulo="Artificial intelligence in science education" data-t="pdf"></button>
+    <button type="button" data-abre="ejemplos/lazarillo-de-tormes-es.epub" data-titulo="Lazarillo de Tormes" data-t="epub"></button>
     <label class="boton"><span data-t="tuyo"></span><input type="file" accept=".pdf,.epub"></label>
   </div>
   <p data-t="nosale"></p>
+  <h2 data-t="poner"></h2>
+  <p data-t="necesita"></p>
+  <ol class="pasos">
+    <li><p data-t="p1"></p><a class="boton principal" href="https://github.com/jjdeharo/lector-documentos/releases/latest/download/lector.zip" data-t="bajar"></a></li>
+    <li><p data-t="p2"></p></li>
+    <li><p data-t="p3"></p><pre tabindex="0"><code id="codigo"></code></pre><button type="button" id="copiar" data-t="copiar"></button> <span id="copiado" role="status"></span></li>
+  </ol>
   <h2 data-t="colores"></h2>
   <p data-t="colores_t"></p>
   <div class="mandos" id="mandos"></div>
-  <h2 data-t="codigo"></h2>
-  <p data-t="codigo_t"></p>
-  <pre tabindex="0"><code id="codigo"></code></pre>
-  <button type="button" id="copiar" data-t="copiar"></button> <span id="copiado" role="status"></span>
   <p data-t="mas"></p>
 </main>
 <footer>
@@ -76,7 +84,7 @@ function pintar() {
   $('#codigo').textContent = (css ? `<style>\n${hoja.textContent}\n</style>\n` : '') + `<script type="module" src="lector/auto.js"><` + `/script>\n\n<a href="mi-libro.epub" data-lector>${DEMO[idioma].e1}</a>\n<a href="mi-documento.pdf" data-lector>${DEMO[idioma].e2}</a>`;
 }
 function traducir() {
-  document.documentElement.lang = idioma; $('#idioma').value = idioma; lector.ponerIdioma(idioma); document.title = DEMO[idioma].titulo + ' · PDF y EPUB'.replace(' y ', idioma === 'ca' ? ' i ' : idioma === 'gl' ? ' e ' : idioma === 'eu' ? ' eta ' : idioma === 'en' ? ' and ' : ' y ');
+  document.documentElement.lang = idioma; $('#idioma').value = idioma; lector.ponerIdioma(idioma); document.title = DEMO[idioma].titulo;
   for (const e of document.querySelectorAll('[data-t]')) e.innerHTML = DEMO[idioma][e.dataset.t].replace(/\{(\w+)\}/g, (_, k) => ENLACES[k]);
   $('#version').textContent = DEMO[idioma].version + ' ' + VERSION; $('#copiado').textContent = '';
   mandos(); pintar();

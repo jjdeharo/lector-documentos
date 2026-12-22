@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 // Comprueba el lector entero en Chromium, Firefox y WebKit, en ordenador y en móvil: npm run comprobar [navegador…]
 import http from 'node:http';
 import fs from 'node:fs';

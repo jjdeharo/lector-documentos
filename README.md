@@ -1,7 +1,14 @@
 # Lector de documentos
 
-Abre archivos **PDF y EPUB** dentro de cualquier página web. No necesita servidor, ni compilar, ni instalar nada: es una carpeta que
-se copia. No pide nada a otros servidores ni recoge datos de quien lee.
+Un lector de **PDF y EPUB para poner en tu web**: quien pulsa el enlace a un documento lo lee allí mismo, sin descargarlo ni salir a otro
+sitio. No necesita servidor propio, ni compilar, ni instalar nada: es una carpeta que se copia.
+
+**[Pruébalo y mira cómo se pone](https://jjdeharo.github.io/lector-documentos/)** ·
+**[Descargar el lector](https://github.com/jjdeharo/lector-documentos/releases/latest/download/lector.zip)**
+
+Lo usan la [Escuela Bilateria](https://jjdeharo.github.io/) y la [Sala de lectura](https://chatgpt-ia-edu.github.io/biblioteca/) de ChatGPT-IA-edu.
+
+ No pide nada a otros servidores ni recoge datos de quien lee.
 
 - Índice, búsqueda con lo encontrado señalado, página clara u oscura, descarga y pantalla ampliada.
 - Dos formas de leer: como un libro, pasando páginas, o todo seguido.
@@ -11,12 +18,14 @@ se copia. No pide nada a otros servidores ni recoge datos de quien lee.
 - En castellano, catalán, gallego, euskera e inglés.
 - Toma los colores, la letra y las formas de tu web con unas pocas variables.
 
-La página `index.html` es una demostración: deja probar colores y da el código para copiar. Hay que verla desde un servidor (sirve
+La página `index.html` es la presentación: deja probarlo, explica cómo ponerlo y da el código. En tu ordenador hay que verla desde un servidor (sirve
 `python3 -m http.server`), porque los navegadores no cargan módulos desde un archivo suelto.
 
-## Lo mínimo
+## Ponerlo en tu web
 
-Copia la carpeta `lector/` en tu web y escribe:
+1. [Descarga el lector](https://github.com/jjdeharo/lector-documentos/releases/latest/download/lector.zip) y descomprímelo: sale la carpeta `lector`.
+2. Copia esa carpeta en tu web, junto a la página donde están los enlaces a tus documentos.
+3. Pega esto en la página, con los nombres de tus archivos:
 
 ```html
 <script type="module" src="lector/auto.js"></script>
@@ -131,10 +140,10 @@ y no lo pisa. Por eso conviene que lo propio vaya en tus estilos y en las opcion
 
 ## Licencias
 
-- El código: © 2026 Juan José de Haro, [AGPL 3.0 o posterior](LICENSE). La documentación, [CC BY-SA 4.0](LICENSE-CONTENIDOS).
+- El código: © 2026 Juan José de Haro, [MIT](LICENSE). La documentación, [CC BY-SA 4.0](LICENSE-CONTENIDOS).
 - [PDF.js](https://mozilla.github.io/pdf.js/), de Mozilla: Apache 2.0 (`lector/pdfjs/LICENSE`). Iconos de [Lucide](https://lucide.dev): ISC.
 - Ejemplos: *Lazarillo de Tormes*, edición de [Project Gutenberg](https://www.gutenberg.org/ebooks/320); y *[Artificial intelligence in science
   education: global insights and future directions](https://doi.org/10.1186/s43031-026-00154-2)*, de Peng He y Joseph Krajcik,
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
 
-Hecho con ayuda de la IA (Claude, de Anthropic).
+Programado con IA (Claude Opus 5.6, de Anthropic) y comprobado con pruebas automáticas en Chromium, Firefox y WebKit.

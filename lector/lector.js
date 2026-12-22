@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 // Lector de documentos: abre un PDF o un EPUB encima de cualquier página web. Cómo se usa, en README.md; cómo está hecho, en
 // docs/arquitectura.md.
 //
@@ -12,7 +12,7 @@ import { svg } from './iconos.js';
 import { TEXTOS } from './textos.js';
 import { buscadorDeSerie } from './texto.js';
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.1.1';
 const MOTORES = { pdf: () => import('./motor-pdf.js'), epub: () => import('./motor-epub.js') };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

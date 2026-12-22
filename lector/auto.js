@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 // La forma más corta de usar el lector: con esta línea en la página,
 //   <script type="module" src="lector/auto.js"></script>
 // los enlaces a un PDF o un EPUB que lleven «data-lector» se abren en él. Si algo falla o no hay JavaScript, siguen siendo enlaces.

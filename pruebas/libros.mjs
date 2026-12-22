@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 // Libros EPUB pequeños, hechos a propósito para las pruebas
 import { crc32 } from 'node:zlib';
 

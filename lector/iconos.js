@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 // Iconos de Lucide (https://lucide.dev, licencia ISC), salvo «libro» y «seguida», que son propios.
 export const ICONOS = {
   indice: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',

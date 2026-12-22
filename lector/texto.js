@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 // El texto de los documentos y cómo se busca en él. Funciona también en Node, para preparar índices.
 
 const MINUSCULA = /\p{Ll}/u;
