@@ -1,0 +1,8 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pruebas del lector</title>
+<body><h1>Pruebas</h1><button id="b">Abrir</button>
+<script type="module">
+import { crearLector } from '../lector/lector.js';
+window.cambios = [];
+window.crear = (o) => (window.L = crearLector({ alCambiar: (x) => cambios.push(x), alFallar: (e) => { window.fallo = String(e); }, ...o }));
+crear({});
+</script></body></html>

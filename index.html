@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lector de documentos: PDF y EPUB en cualquier web</title>
+<meta name="description" content="Un lector de PDF y EPUB para poner en tu página web, sin servidor, sin instalar nada y con el aspecto que quieras.">
+<style>
+  .lengua { display: block; text-align: right; font-size: .95rem; }
+  :root { color-scheme: light dark; --papel: #fbfaf7; --tinta: #1d2330; --suave: #566; --raya: #d8d5cc; --caja: #fff; --acento: #1f5f8b; }
+  @media (prefers-color-scheme: dark) { :root { --papel: #14171e; --tinta: #e8e8e4; --suave: #a9b0bd; --raya: #363c49; --caja: #1d222c; --acento: #8cc4ee; } }
+  * { box-sizing: border-box; } body { margin: 0; background: var(--papel); color: var(--tinta); font: 1.05rem/1.6 system-ui, sans-serif; }
+  main, footer { max-width: 66rem; margin: 0 auto; padding: 1.5rem 1.2rem; } h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.15; margin: 1rem 0 .5rem; } h2 { margin: 2.5rem 0 .6rem; font-size: 1.35rem; }
+  a { color: var(--acento); } p { max-width: 46rem; }
+  .abrir { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.4rem 0; }
+  button, .boton, label.boton { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem 1.1rem; border: 1px solid var(--raya); border-radius: 10px; background: var(--caja); color: inherit; font: inherit; cursor: pointer; text-decoration: none; }
+  button:hover, .boton:hover { border-color: var(--acento); } .boton:focus-within, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+  .boton input { position: absolute; opacity: 0; width: 1px; }
+  .mandos { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .6rem 1.4rem; margin: 1rem 0; } .mandos label { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .mandos input[type=color] { width: 56px; height: 34px; padding: 2px; border: 1px solid var(--raya); border-radius: 6px; background: var(--caja); } select { min-height: 38px; font: inherit; background: var(--caja); color: inherit; border: 1px solid var(--raya); border-radius: 6px; max-width: 9.5rem; }
+  pre { overflow: auto; margin: .8rem 0; padding: 1rem; border: 1px solid var(--raya); border-radius: 10px; background: var(--caja); font-size: .9rem; line-height: 1.5; }
+  footer { border-top: 1px solid var(--raya); color: var(--suave); font-size: .92rem; } footer p { max-width: none; margin: .4rem 0; }
+</style>
+</head>
+<body>
+<main>
+  <label class="lengua"><span data-t="idioma"></span> <select id="idioma"><option value="es" lang="es">Castellano</option><option value="ca" lang="ca">Català</option><option value="gl" lang="gl">Galego</option><option value="eu" lang="eu">Euskara</option><option value="en" lang="en">English</option></select></label>
+  <h1 data-t="titulo">Lector de documentos</h1>
+  <p data-t="intro"></p>
+  <div class="abrir">
+    <button type="button" data-abre="ejemplos/lazarillo-de-tormes-es.epub" data-titulo="Lazarillo de Tormes" data-t="epub"></button>
+    <button type="button" data-abre="ejemplos/artificial-intelligence-science-education-en.pdf" data-titulo="Artificial intelligence in science education" data-t="pdf"></button>
+    <label class="boton"><span data-t="tuyo"></span><input type="file" accept=".pdf,.epub"></label>
+  </div>
+  <p data-t="nosale"></p>
+  <h2 data-t="colores"></h2>
+  <p data-t="colores_t"></p>
+  <div class="mandos" id="mandos"></div>
+  <h2 data-t="codigo"></h2>
+  <p data-t="codigo_t"></p>
+  <pre tabindex="0"><code id="codigo"></code></pre>
+  <button type="button" id="copiar" data-t="copiar"></button> <span id="copiado" role="status"></span>
+  <p data-t="mas"></p>
+</main>
+<footer>
+  <p><strong data-t="titulo"></strong> · <span id="version"></span> · <a href="https://jjdeharo.github.io/" target="_blank" rel="noopener">Juan José de Haro</a> · <span data-t="licencia"></span></p>
+  <p data-t="ia"></p>
+  <p data-t="ejemplos"></p>
+</footer>
+<script type="module">
+import { crearLector, VERSION } from './lector/lector.js';
+import { DEMO } from './demostracion.js';
+const $ = (s) => document.querySelector(s), ENLACES = {
+  pdfjs: '<a href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noopener">PDF.js</a>', lucide: '<a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a>',
+  pdf: '<a href="https://doi.org/10.1186/s43031-026-00154-2" target="_blank" rel="noopener" lang="en">Artificial intelligence in science education</a>',
+};
+const MANDOS = [
+  ['--lector-barra', 'barra', '#1d2b4a'], ['--lector-barra-letra', 'barra_l', '#ffffff'], ['--lector-mesa', 'mesa', '#cfd9ec'],
+  ['--lector-senal', 'senal', '#ffe08a'], ['--lector-senal-letra', 'senal_l', '#1d2b4a'], ['--lector-flecha', 'flecha', '#1d2b4a'], ['--lector-papel', 'papel', '#ffffff'], ['--lector-tinta', 'tinta', '#1b1f2a'],
+  ['--lector-letra', 'letra', '', { l0: '', l1: 'Georgia, serif', l2: '"Trebuchet MS", sans-serif' }], ['--lector-radio', 'radio', '', { r0: '', r1: '8px', r2: '0px' }],
+];
+let idioma = [new URLSearchParams(location.search).get('lang'), ...navigator.languages.map((l) => l.slice(0, 2)), 'en'].find((l) => DEMO[l]);
+const elegido = {}, lector = crearLector({ idioma }), hoja = document.head.appendChild(document.createElement('style'));
+function mandos() {
+  $('#mandos').replaceChildren(...MANDOS.map(([v, nombre, serie, opciones]) => {
+    const l = document.createElement('label'), m = document.createElement(opciones ? 'select' : 'input');
+    if (opciones) for (const [t, x] of Object.entries(opciones)) m.add(new Option(DEMO[idioma][t], x)); else m.type = 'color';
+    m.value = elegido[v] ?? serie;
+    m.oninput = () => { if (m.value === serie) delete elegido[v]; else elegido[v] = m.value; pintar(); };
+    l.append(DEMO[idioma][nombre], m); return l;
+  }));
+}
+function pintar() {
+  const css = Object.entries(elegido).map(([k, x]) => `  ${k}: ${x};`).join('\n');
+  hoja.textContent = css && `.lector-documentos {\n${css}\n}`;
+  $('#codigo').textContent = (css ? `<style>\n${hoja.textContent}\n</style>\n` : '') + `<script type="module" src="lector/auto.js"><` + `/script>\n\n<a href="mi-libro.epub" data-lector>${DEMO[idioma].e1}</a>\n<a href="mi-documento.pdf" data-lector>${DEMO[idioma].e2}</a>`;
+}
+function traducir() {
+  document.documentElement.lang = idioma; $('#idioma').value = idioma; lector.ponerIdioma(idioma); document.title = DEMO[idioma].titulo + ' · PDF y EPUB'.replace(' y ', idioma === 'ca' ? ' i ' : idioma === 'gl' ? ' e ' : idioma === 'eu' ? ' eta ' : idioma === 'en' ? ' and ' : ' y ');
+  for (const e of document.querySelectorAll('[data-t]')) e.innerHTML = DEMO[idioma][e.dataset.t].replace(/\{(\w+)\}/g, (_, k) => ENLACES[k]);
+  $('#version').textContent = DEMO[idioma].version + ' ' + VERSION; $('#copiado').textContent = '';
+  mandos(); pintar();
+}
+traducir();
+$('#idioma').onchange = (e) => { idioma = e.target.value; traducir(); };
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-abre]'); if (b) lector.abrir({ archivo: b.dataset.abre, titulo: b.dataset.titulo }); });
+$('input[type=file]').onchange = (e) => { const [f] = e.target.files; if (f) lector.abrir({ archivo: f }); e.target.value = ''; };
+$('#copiar').onclick = async () => { await navigator.clipboard.writeText($('#codigo').textContent); $('#copiado').textContent = DEMO[idioma].copiado; };
+</script>
+</body>
+</html>

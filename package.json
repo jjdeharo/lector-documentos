@@ -1,0 +1,10 @@
+{
+  "name": "lector-documentos",
+  "version": "1.0.0",
+  "description": "Lector de PDF y EPUB para poner en cualquier página web, sin servidor y sin instalar nada",
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "scripts": { "comprobar": "node pruebas/comprobar.mjs" },
+  "devDependencies": { "axe-core": "4.14.1", "playwright": "1.65.1" }
+}
