@@ -28,10 +28,14 @@ export default function motorPdf(casa) {
   let busca = null, aciertos = [], turnoBusca = 0;
   let ocupado = false, pendiente = null, vivo = true;
 
+  let direccion = '';
+  // Lo que ocupa, sin bajarlo. Si el servidor lo manda comprimido, esa cifra no es la del archivo
+  const pesoDe = (u) => fetch(u, { method: 'HEAD' }).then((r) => (r.ok && !r.headers.get('content-encoding') ? +r.headers.get('content-length') || 0 : 0)).catch(() => 0);
   async function abrir({ archivo, completo, ...d }) {
     lengua = d.lengua || '';
     const pj = await cargarPdfjs();
     if (!vivo) return;
+    direccion = typeof archivo === 'string' ? archivo : '';
     const origen = typeof archivo === 'string' ? { url: archivo } : { data: new Uint8Array(archivo.slice(0)) };
     tarea = pj.getDocument({ ...origen, disableRange: completo, disableAutoFetch: !completo, disableStream: !completo, isEvalSupported: false, verbosity: 0 });
     doc = await tarea.promise;
@@ -372,6 +376,7 @@ export default function motorPdf(casa) {
   const parte = (a, total, ver) => (total > ver ? Math.round(a / total * 1e4) / 1e4 : 0);
   return {
     tipo: 'pdf', miniaturas: true, dobleToque: true,
+    informe: async () => ({ paginas: n, bytes: direccion ? await pesoDe(direccion) : 0 }),
     abrir, cerrar, ponerModo, siguiente, anterior, ir, zoom, buscar, acierto, desplazado,
     empezar(e, destino) {
       modo = e.m || modo; z = Math.max(1, Math.min(MAX_ZOOM, +e.z || 1));

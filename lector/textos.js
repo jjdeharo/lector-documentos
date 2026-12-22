@@ -4,6 +4,7 @@
 // archivo: opción «textos» de crearLector.
 export const TEXTOS = {
   es: {
+    info: 'Información del documento', autoria: 'Autoría', fecha: 'Fecha', formato: 'Formato', paginas: 'Páginas', capitulos: 'Apartados', tamano: 'Tamaño', idioma: 'Idioma', licencia: 'Licencia', copiar: 'Copiar el enlace', copiado: 'Enlace copiado',
     cerrar: 'Cerrar',
     abriendo: 'Abriendo el documento…',
     no_abre: 'El documento no se ha podido abrir aquí.',
@@ -59,6 +60,7 @@ export const TEXTOS = {
     seguida_t_epub: 'Todo seguido, bajando por el texto',
   },
   ca: {
+    info: 'Informació del document', autoria: 'Autoria', fecha: 'Data', formato: 'Format', paginas: 'Pàgines', capitulos: 'Apartats', tamano: 'Mida', idioma: 'Idioma', licencia: 'Llicència', copiar: 'Copiar l’enllaç', copiado: 'Enllaç copiat',
     cerrar: 'Tancar',
     abriendo: 'S’està obrint el document…',
     no_abre: 'El document no s’ha pogut obrir aquí.',
@@ -114,6 +116,7 @@ export const TEXTOS = {
     seguida_t_epub: 'Tot seguit, baixant pel text',
   },
   gl: {
+    info: 'Información do documento', autoria: 'Autoría', fecha: 'Data', formato: 'Formato', paginas: 'Páxinas', capitulos: 'Apartados', tamano: 'Tamaño', idioma: 'Idioma', licencia: 'Licenza', copiar: 'Copiar a ligazón', copiado: 'Ligazón copiada',
     cerrar: 'Pechar',
     abriendo: 'Abrindo o documento…',
     no_abre: 'O documento non se puido abrir aquí.',
@@ -169,6 +172,7 @@ export const TEXTOS = {
     seguida_t_epub: 'Todo seguido, baixando polo texto',
   },
   eu: {
+    info: 'Dokumentuaren informazioa', autoria: 'Egileak', fecha: 'Data', formato: 'Formatua', paginas: 'Orriak', capitulos: 'Atalak', tamano: 'Tamaina', idioma: 'Hizkuntza', licencia: 'Lizentzia', copiar: 'Kopiatu esteka', copiado: 'Esteka kopiatuta',
     cerrar: 'Itxi',
     abriendo: 'Dokumentua irekitzen…',
     no_abre: 'Ezin izan da dokumentua hemen ireki.',
@@ -224,6 +228,7 @@ export const TEXTOS = {
     seguida_t_epub: 'Dena jarraian, testuan behera eginez',
   },
   en: {
+    info: 'Document information', autoria: 'Author', fecha: 'Date', formato: 'Format', paginas: 'Pages', capitulos: 'Sections', tamano: 'Size', idioma: 'Language', licencia: 'Licence', copiar: 'Copy the link', copiado: 'Link copied',
     cerrar: 'Close',
     abriendo: 'Opening the document…',
     no_abre: 'The document could not be opened here.',

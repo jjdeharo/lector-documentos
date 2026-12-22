@@ -1,6 +1,6 @@
 {
   "name": "lector-documentos",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Lector de PDF y EPUB para poner en cualquier página web, sin servidor y sin instalar nada",
   "type": "module",
   "license": "AGPL-3.0-or-later",

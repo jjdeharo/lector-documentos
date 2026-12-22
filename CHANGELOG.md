@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.1.0 (22-12-2026)
+
+- Botón de información: título entero, autoría, fecha, formato, páginas, tamaño, idioma y licencia, y copiar el enlace si la web lo da. En el móvil, descargar está ahí.
+- El índice de un EPUB dice por dónde cae cada apartado, también dentro de un capítulo.
+- Un EPUB puede llevar páginas puestas por la web (`paginas`).
+
 ## 1.0.0 (22-12-2026)
 
 Primera versión. Reúne los lectores de PDF de la Sala de lectura y de la Escuela Bilateria y añade los libros EPUB.

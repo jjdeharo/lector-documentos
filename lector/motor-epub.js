@@ -435,6 +435,7 @@ export default function motorEpub(casa) {
       return dentro.length > 0;
     },
     estado: () => ({ p: `${punto.c + 1}.${punto.o}`, m: modo, z }),
+    informe: async () => ({ autoria: libro.autor, lengua: libro.lengua, bytes: bytes.byteLength, ...(hojas ? { paginas: hojas.length } : { capitulos: libro.indice.length || N() }) }),
     datos: async () => new Blob([bytes], { type: 'application/epub+zip' }),
     ladoIzquierdo: (x) => { const r = mesa.getBoundingClientRect(); return x < r.left + r.width * (dos ? .5 : 1 / 3); },
   };

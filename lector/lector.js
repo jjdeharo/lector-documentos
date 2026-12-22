@@ -12,7 +12,7 @@ import { svg } from './iconos.js';
 import { TEXTOS } from './textos.js';
 import { buscadorDeSerie } from './texto.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 const MOTORES = { pdf: () => import('./motor-pdf.js'), epub: () => import('./motor-epub.js') };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -40,7 +40,7 @@ export function crearLector(opciones = {}) {
     modo: 'libro',            // 'libro' o 'seguida', la primera vez
     imagenesEnColor: true,    // en la página oscura
     rueda: 'pasa',            // en el modo libro, la rueda del ratón 'pasa' la página o 'amplia'
-    botones: {},              // { indice, buscar, aspecto, descargar, ampliar }: false para quitarlo
+    botones: {},              // { indice, info, buscar, aspecto, descargar, ampliar }: false para quitarlo
     volver: null,             // { texto, titulo, alPulsar }: un botón más, al principio de la barra
     buscador: buscadorDeSerie,
     recordar: false,          // guardar en este navegador por dónde se va (true o el nombre con que se guarda)
@@ -76,6 +76,7 @@ export function crearLector(opciones = {}) {
     ${O.volver ? `<button type="button" class="lec-b lec-volver" title="${esc(O.volver.titulo || O.volver.texto)}">${svg('volver')}<span>${esc(O.volver.texto)}</span></button>` : ''}
     ${hay('indice') ? boton('lec-a-indice', 'indice', 'indice_t', 'indice', ' aria-expanded="false"') : ''}
     <h2 id="lector-titulo"></h2>
+    ${hay('info') ? boton('lec-a-info', 'info', 'info', '', ' aria-expanded="false"') : ''}
     ${hay('buscar') ? `<div class="lec-buscar" role="search" aria-label="${esc(T('buscar'))}">${svg('buscar')}<input type="search" aria-label="${esc(T('buscar'))}" placeholder="${esc(T('buscar'))}" autocomplete="off" spellcheck="false" enterkeyhint="search"><span class="lec-cuantas" role="status"></span>
       ${boton('lec-acierto-ant', 'izq', 'acierto_ant', '', ' hidden')}${boton('lec-acierto-sig', 'der', 'acierto_sig', '', ' hidden')}</div>
     ${boton('lec-a-buscar', 'buscar', 'buscar', '', ' aria-expanded="false"')}` : ''}
@@ -88,6 +89,7 @@ export function crearLector(opciones = {}) {
     <div class="lec-papel"><button type="button" data-papel="claro">${svg('sol')}${esc(T('clara'))}</button><button type="button" data-papel="oscuro">${svg('luna')}${esc(T('oscura'))}</button></div>
     <label class="lec-color"><input type="checkbox"${enColor ? ' checked' : ''}><span>${esc(T('imagenes'))}<small>${esc(T('imagenes_t'))}</small></span></label>
   </div>
+  ${hay('info') ? `<div class="lec-info" role="group" aria-label="${esc(T('info'))}" tabindex="-1" hidden></div>` : ''}
   <aside class="lec-indice" aria-label="${esc(T('indice'))}" hidden>
     <div class="lec-pestanas"><div role="tablist"><button type="button" role="tab" id="lec-tab-indice" aria-controls="lec-entradas">${esc(T('indice'))}</button>${motor.miniaturas ? `<button type="button" role="tab" id="lec-tab-paginas" aria-controls="lec-miniaturas">${esc(T('paginas'))}</button>` : ''}</div>${boton('lec-cerrar-indice', 'cerrar', 'indice_x')}</div>
     <div id="lec-entradas" role="tabpanel" aria-labelledby="lec-tab-indice"></div>
@@ -322,13 +324,48 @@ export function crearLector(opciones = {}) {
   oscuroElSistema.addEventListener('change', ponerPapel);
   const contarAspecto = () => O.alAspecto?.({ papel: papel || null, tema: temaDePapel, imagenesEnColor: enColor });
   function verAspecto(si) {
-    const p = $('.lec-aspecto'), b = $('.lec-a-aspecto');
+    if (si) verInfo(false);
+    desplegar($('.lec-aspecto'), $('.lec-a-aspecto'), si);
+    if (si) $('.lec-papel [aria-pressed=true]').focus();
+  }
+  // Un panel, debajo de su botón y siempre dentro de la pantalla
+  function desplegar(p, b, si) {
+    if (!p) return;
     p.hidden = !si; b.setAttribute('aria-expanded', String(si));
     if (!si) return;
     const r = b.getBoundingClientRect(), v = caja().getBoundingClientRect();
     p.style.top = $('.lec-barra').offsetHeight + 6 + 'px';
     p.style.right = Math.max(8, Math.min(v.right - r.right, v.width - p.offsetWidth - 8)) + 'px';
-    $('.lec-papel [aria-pressed=true]').focus();
+  }
+
+  // --- La información del documento: lo que ha dado la web y lo que dice el archivo. Lo que no se sabe no sale ---
+  const nombreLengua = (l) => { try { const n = new Intl.DisplayNames([lengua(), 'es'], { type: 'language' }).of(l); return n[0].toUpperCase() + n.slice(1); } catch { return l; } };
+  const peso = (b) => { const [n, u] = b < 1e6 ? [Math.max(1, Math.round(b / 1e3)), 'kB'] : [b / 1e6, 'MB']; return `${n.toLocaleString(lengua(), { maximumFractionDigits: 1 })} ${u}`; };
+  async function verInfo(si) {
+    const p = $('.lec-info'), b = $('.lec-a-info');
+    if (!p || (!si && p.hidden)) return;
+    if (!si) { desplegar(p, b, false); return; }
+    if (!listo) return;
+    verAspecto(false);
+    if (!p.childElementCount) {
+      const suyo = motor, d = D, x = await motor.informe(), licencia = typeof d.licencia === 'string' ? { texto: d.licencia } : d.licencia;
+      if (motor !== suyo || D !== d) return;
+      const bytes = d.archivo?.size || d.archivo?.byteLength || x.bytes, idioma = d.lengua || x.lengua;
+      const filas = [['autoria', esc(d.autoria || x.autoria || '')], ['fecha', esc(d.fecha || '')], ['formato', motor.tipo.toUpperCase()],
+        ['paginas', x.paginas || ''], ['capitulos', x.capitulos || ''], ['tamano', bytes ? esc(peso(bytes)) : ''], ['idioma', idioma ? esc(nombreLengua(idioma)) : ''],
+        ['licencia', !licencia ? '' : licencia.url ? `<a href="${esc(licencia.url)}" target="_blank" rel="noopener license">${esc(licencia.texto)}</a>` : esc(licencia.texto)]];
+      p.innerHTML = `<h3${d.lengua ? ` lang="${esc(d.lengua)}"` : ''}>${esc($('#lector-titulo').textContent)}</h3><dl>${filas.filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(T(k))}</dt><dd>${v}</dd></div>`).join('')}</dl>
+        <div class="lec-info-botones">${hay('descargar') ? `<button type="button" class="lec-bajar-info">${svg('bajar')}<span>${esc(T('bajar'))}</span></button>` : ''}${d.enlace ? `<button type="button" class="lec-copiar">${svg('copiar')}<span role="status">${esc(T('copiar'))}</span></button>` : ''}</div>`;
+      const bajar = p.querySelector('.lec-bajar-info'), copiar = p.querySelector('.lec-copiar');
+      if (bajar) bajar.onclick = () => $('.lec-bajar').click();
+      if (copiar) copiar.onclick = async () => { const bien = await alPortapapeles(d.enlace); copiar.lastChild.textContent = bien ? T('copiado') : d.enlace; setTimeout(() => { copiar.lastChild.textContent = T('copiar'); }, bien ? 1800 : 15000); };
+    }
+    desplegar(p, b, true); p.focus({ preventScroll: true });
+  }
+  async function alPortapapeles(texto) {
+    try { await navigator.clipboard.writeText(texto); return true; } catch { /* sin permiso, a la antigua */ }
+    const a = document.createElement('textarea'); a.value = texto; a.className = 'lec-oculto'; caja().append(a); a.select();
+    const bien = document.execCommand('copy'); a.remove(); return bien;
   }
 
   // --- Ampliar la zona de lectura: sin barras y, donde el navegador lo deja, a pantalla completa ---
@@ -348,7 +385,7 @@ export function crearLector(opciones = {}) {
     if (!pie) return;
     const arriba = innerWidth > 1000;
     caja().classList.toggle('pie-arriba', arriba);
-    if (arriba) $('#lector-titulo').after(pie); else caja().append(pie);
+    if (arriba) ($('.lec-a-info') || $('#lector-titulo')).after(pie); else caja().append(pie);
     if (arriba && $('#lector-titulo').clientWidth < 150) { caja().classList.remove('pie-arriba'); caja().append(pie); }
     $('.lec-indice').style.top = barra.offsetHeight + 'px';
   }
@@ -459,10 +496,10 @@ export function crearLector(opciones = {}) {
       motor.ir(b.dataset.p ? +b.dataset.p : i < 0 ? 1 : motor.destinoDe(motor.indice()[i]));
       if (innerWidth < 1000) { verIndice(false); caja().focus({ preventScroll: true }); }
     });
-    al('.lec-a-aspecto', () => verAspecto($('.lec-aspecto').hidden));
+    al('.lec-a-aspecto', () => verAspecto($('.lec-aspecto').hidden)); al('.lec-a-info', () => verInfo($('.lec-info').hidden));
     for (const b of $$('.lec-papel button')) b.onclick = () => { papel = b.dataset.papel === temaDePapel ? '' : b.dataset.papel; ponerPapel(); contarAspecto(); };
     $('.lec-color input').onchange = (e) => { enColor = e.target.checked; ponerPapel(); contarAspecto(); };
-    caja().addEventListener('pointerdown', (e) => { if (!$('.lec-aspecto').hidden && !e.target.closest('.lec-aspecto, .lec-a-aspecto')) verAspecto(false); });
+    caja().addEventListener('pointerdown', (e) => { if (!$('.lec-aspecto').hidden && !e.target.closest('.lec-aspecto, .lec-a-aspecto')) verAspecto(false); if (!e.target.closest('.lec-info, .lec-a-info')) verInfo(false); });
     al('.lec-a-buscar', () => verBuscar(!caja().classList.contains('buscando')));
     const campo = $('.lec-buscar input');
     if (campo) {
@@ -502,6 +539,7 @@ export function crearLector(opciones = {}) {
   function algoAbierto() {
     if (!$('.lec-aspecto')) return false;
     if (!$('.lec-aspecto').hidden) { verAspecto(false); $('.lec-a-aspecto').focus(); return true; }
+    if ($('.lec-info') && !$('.lec-info').hidden) { verInfo(false); $('.lec-a-info').focus(); return true; }
     if (!$('.lec-indice').hidden) { verIndice(false); return true; }
     if ($('.lec-buscar') && document.activeElement === $('.lec-buscar input')) { verBuscar(false); mesa().focus({ preventScroll: true }); return true; }
     if (caja().classList.contains('max')) { ampliar(false); return true; }
@@ -513,7 +551,7 @@ export function crearLector(opciones = {}) {
     if (e.key === 'Escape') { if (algoAbierto()) { e.preventDefault(); e.stopPropagation(); } else if (dentro) cerrar(); return; }
     if (!listo) return;
     if ((e.ctrlKey || e.metaKey) && e.key === 'f' && $('.lec-buscar')) { e.preventDefault(); verBuscar(true); $('.lec-buscar input').select(); return; }
-    if (e.ctrlKey || e.metaKey || e.altKey || en.matches('input') || en.closest('.lec-indice')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || en.matches('input') || en.closest('.lec-indice, .lec-info')) return;
     const M = mesa(), baja = { ArrowDown: 80, ArrowUp: -80 }[e.key] ?? (e.key === ' ' && !en.closest('button, a') ? M.clientHeight * .85 * (e.shiftKey ? -1 : 1) : 0);
     const hacer = { ArrowRight: motor.siguiente, PageDown: motor.siguiente, ArrowLeft: motor.anterior, PageUp: motor.anterior, Home: () => motor.ir(1), End: motor.fin, '+': () => motor.paso(1), '=': () => motor.paso(1), '-': () => motor.paso(-1), 0: motor.normal }[e.key];
     if (baja) { e.preventDefault(); if (motor.arrastra()) M.scrollBy({ top: baja }); else if (baja > 0) motor.siguiente(); else motor.anterior(); } else if (hacer) { e.preventDefault(); hacer(); }

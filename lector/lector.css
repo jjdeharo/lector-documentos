@@ -41,7 +41,7 @@
 .lector-documentos::backdrop { background: #000a; }
 .lec { --lec-sobre: color-mix(in srgb, currentColor 14%, transparent); position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; background: var(--lector-mesa); color: var(--lector-barra-letra); font: 400 1rem/1.4 var(--lector-letra); outline: none; box-sizing: border-box; }
 .lec *, .lec *::before, .lec *::after { box-sizing: border-box; }
-.lec.oscura :is(.lec-indice, .lec-aspecto) { color-scheme: dark; }
+.lec.oscura :is(.lec-indice, .lec-aspecto, .lec-info) { color-scheme: dark; }
 .lec-oculto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .lec-suelto .lec-cerrar { position: absolute; top: 8px; right: 8px; background: var(--lector-barra); color: var(--lector-barra-letra); }
 .lec [hidden] { display: none !important; }
@@ -111,10 +111,13 @@
 .lec-modos button, .lec-papel button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 12px; border: 0; border-radius: calc(var(--lector-radio) - 3px); background: none; color: inherit; font: 500 .88rem var(--lector-letra); cursor: pointer; }
 .lec :is(.lec-modos, .lec-papel) button[aria-pressed=true] { background: var(--lector-senal); color: var(--lector-senal-letra); }
 /* El aspecto y el índice */
-.lec-aspecto { position: absolute; top: 62px; right: 10px; z-index: 8; width: min(310px, calc(100vw - 20px)); padding: 12px; border-radius: 14px; background: var(--lector-panel); color: var(--lector-panel-letra); box-shadow: 0 14px 40px #0007; }
+.lec :is(.lec-aspecto, .lec-info) { position: absolute; top: 62px; right: 10px; z-index: 8; width: min(310px, calc(100vw - 20px)); padding: 12px; border-radius: 14px; background: var(--lector-panel); color: var(--lector-panel-letra); box-shadow: 0 14px 40px #0007; }
 .lec-papel { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: calc(var(--lector-radio) + 1px); background: var(--lector-panel-raya); }
 .lec-color { display: flex; gap: 10px; margin-top: 12px; font-size: .95rem; cursor: pointer; } .lec-color input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--lector-acento); }
 .lec-color small { display: block; margin-top: 2px; font-size: .82rem; color: var(--lector-panel-suave); }
+.lec .lec-info { width: min(350px, calc(100vw - 16px)); max-height: calc(100% - 76px); overflow: auto; outline: none; } .lec-info h3 { margin: 0 0 8px; font: 700 1.02rem/1.3 var(--lector-letra); }
+.lec-info dl { margin: 0; } .lec-info dl div { display: flex; gap: 12px; padding: 6px 0; border-top: 1px solid var(--lector-panel-raya); font-size: .92rem; } .lec-info dt { flex: 0 0 88px; color: var(--lector-panel-suave); } .lec-info dd { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; } .lec-info a { color: inherit; }
+.lec-info-botones { display: flex; flex-wrap: wrap; gap: 8px; } .lec-info-botones button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; margin-top: 8px; padding: 6px 12px; border: 1px solid var(--lector-panel-suave); border-radius: var(--lector-radio); background: none; color: inherit; font: 600 .92rem/1.25 var(--lector-letra); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 .lec-indice { position: absolute; left: 0; top: 56px; bottom: 0; z-index: 7; width: min(370px, 92vw); display: flex; flex-direction: column; background: var(--lector-panel); color: var(--lector-panel-letra); box-shadow: 8px 0 28px #0006; }
 .lec-pestanas { flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 6px 0 10px; border-bottom: 1px solid var(--lector-panel-raya); } .lec-pestanas .lec-b { --lec-sobre: #8794b533; margin-left: auto; }
 .lec-pestanas > div { display: flex; gap: 4px; }
@@ -132,7 +135,7 @@
 #lec-miniaturas button[aria-current] { color: inherit; font-weight: 700; } [aria-current] > .lec-mini { box-shadow: 0 0 0 4px var(--lector-acento); }
 /* Ampliada: solo el documento */
 .lec .lec-reducir { display: none; position: absolute; top: 10px; right: 10px; z-index: 9; width: 46px; height: 46px; padding: 0; background: var(--lector-flecha); color: var(--lector-flecha-letra); opacity: .85; }
-.lec.max .lec-reducir { display: flex; } .lec.max :is(.lec-barra, .lec-pie, .lec-indice, .lec-aspecto) { display: none; }
+.lec.max .lec-reducir { display: flex; } .lec.max :is(.lec-barra, .lec-pie, .lec-indice, .lec-aspecto, .lec-info) { display: none; }
 .lec.max .lec-marco { margin: 8px auto; } .lec.max .lec-pasar { opacity: .55; } .lec.max .lec-pasar:is(:hover, :focus-visible) { opacity: 1; }
 @media (min-width: 1001px) and (max-width: 1500px) { .pie-arriba :is(.lec-modos, .lec-a-aspecto) span { display: none; } .pie-arriba .lec-buscar { width: 285px; } .pie-arriba .lec-pie i { margin: 0 4px; } }
 @media (max-width: 1000px) {
@@ -144,6 +147,9 @@
   .lec-pasar { width: 42px; height: 42px; margin-top: -21px; opacity: .8; } .lec-ant { left: 4px; } .lec-sig { right: 4px; }
   .lec-pie :is(.lec-menos, .lec-mas), .lec-modos span { display: none; } .lec-pie i { margin: 0 5px; } .lec-marco { margin-block: 8px 64px; }
 }
+/* En el móvil, descargar va en la información */
+@media (min-width: 641px) { .lec-info .lec-bajar-info { display: none; } }
+@media (max-width: 640px) { .lec-barra:has(.lec-a-info) .lec-bajar { display: none; } }
 @media (max-width: 400px) { .lec-ampliar { display: none; } }
 
 /* El número de cada página mientras se dibuja, en la lectura continua */

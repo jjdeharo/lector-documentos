@@ -12,7 +12,7 @@ const hechos = Object.fromEntries(Object.entries(libros).filter(([k]) => k !== '
 const servidor = http.createServer((q, r) => {
   const ruta = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = path.join(RAIZ, ruta);
   const b = hechos[ruta] || (f.startsWith(RAIZ) && fs.existsSync(f) && fs.statSync(f).isFile() ? fs.readFileSync(f) : null);
-  r.writeHead(b ? 200 : 404, { 'content-type': TIPOS[ruta.split('.').pop()] || 'text/plain' }); r.end(b || '');
+  r.writeHead(b ? 200 : 404, { 'content-type': TIPOS[ruta.split('.').pop()] || 'text/plain', 'content-length': b ? b.length : 0 }); r.end(b || '');
 });
 await new Promise((ya) => servidor.listen(0, '127.0.0.1', ya));
 const WEB = `http://127.0.0.1:${servidor.address().port}`;
@@ -31,6 +31,8 @@ async function probar(nav, movil) {
   p.on('requestfailed', (r) => { if (/csp|blocked/i.test(r.failure()?.errorText || '')) { const i = pedidos.indexOf(r.url()); if (i >= 0) pedidos.splice(i, 1); } });
   p.on('request', (r) => { if (!r.url().startsWith(WEB) && !/^(blob|data|about):/.test(r.url())) pedidos.push(r.url()); });
   const es = (que, si, vio = '') => { if (si) bien++; else { fallos++; console.error(`✗ ${donde}: ${que}${vio === '' ? '' : ` (${typeof vio === 'string' ? vio : JSON.stringify(vio)})`}`); } };
+  const bajar = async () => { if (await p.locator('.lec-bajar').isVisible()) return p.locator('.lec-bajar').click(); await p.locator('.lec-a-info').click(); await p.locator('.lec-bajar-info').click(); await p.keyboard.press('Escape'); };
+  const formato = async () => { await p.locator('.lec-a-info').click(); await hasta(() => !document.querySelector('.lec-info').hidden); const t = await p.locator('.lec-info').innerText(), sale = await p.evaluate(() => { const r = document.querySelector('.lec-info').getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.bottom > innerHeight; }); await axe('información'); await p.keyboard.press('Escape'); return (sale ? 'se sale ' : '') + t.replace(/\s+/g, ' '); };
   const lugar = () => p.evaluate(() => L.lugar), listo = () => p.waitForFunction(() => L.lugar && (document.querySelector('.lec-cara canvas') || document.querySelector('.a-la-vista iframe')));
   const quieto = (ms = 350) => p.waitForTimeout(ms);
   const hasta = (f, x) => p.waitForFunction(f, x, { timeout: 5000 }).then(() => true, () => false);
@@ -41,6 +43,7 @@ async function probar(nav, movil) {
   const partes = {
     async pdf() {
       await nueva('{ recordar: "t" }'); await abrir(PDF);
+      { const t = await formato(); es('PDF: la información dice el formato, las páginas y el tamaño', /PDF/.test(t) && /MB|kB/.test(t) && !/se sale/.test(t), t); }
       let l = await lugar(); es('PDF: empieza en la 1', l.numero === 1 && l.principio, l);
       await axe('PDF');
       await p.keyboard.press('ArrowRight'); es('PDF: la flecha pasa página', await hasta(() => L.lugar.numero === 2), await lugar());
@@ -59,13 +62,13 @@ async function probar(nav, movil) {
       es('PDF: vuelve a la página, al tamaño y al punto exacto', l.numero === antes.numero && l.zoom === 200 && Math.abs(l.estado.y - antes.estado.y) < .02, [antes.estado, l.estado]);
       await p.locator('[data-modo=seguida]').click(); await quieto(700); await p.evaluate(() => L.ir(4)); await quieto(900);
       es('PDF: lectura continua', (await lugar()).numero === 4, await lugar());
-      const [baja] = await Promise.all([p.waitForEvent('download'), p.locator('.lec-bajar').click()]);
+      const [baja] = await Promise.all([p.waitForEvent('download'), bajar()]);
       es('PDF: se descarga con su nombre', baja.suggestedFilename().endsWith('education-en.pdf'), baja.suggestedFilename());
     },
     async epub() {
       await nueva('{ recordar: "u" }'); await abrir(EPUB);
       es('EPUB: sin miniaturas', !(await p.locator('#lec-tab-paginas').count()));
-      await axe('EPUB');
+      await axe('EPUB'); { const t = await formato(); es('EPUB: la información dice el formato, la autoría y el tamaño', /EPUB/.test(t) && /MB|kB/.test(t) && !/se sale/.test(t), t); }
       // Pasar todo el libro: nunca se atasca ni retrocede, y volver atrás lleva al mismo sitio
       const sitios = [];
       for (let i = 0; i < 14; i++) { sitios.push((await lugar()).estado.p); const a = sitios.at(-1); await p.keyboard.press('ArrowRight'); await hasta((x) => L.lugar.estado.p !== x, a); }
@@ -99,7 +102,7 @@ async function probar(nav, movil) {
       await p.locator('.lec-a-aspecto').click(); await p.locator('[data-papel=oscuro]').click(); await quieto(500);
       es('EPUB: página oscura', await p.evaluate(() => { const d = document.querySelector('.a-la-vista iframe').contentDocument; return getComputedStyle(d.querySelector('p')).color === 'rgb(228, 228, 224)' && getComputedStyle(d.documentElement).backgroundColor === 'rgb(18, 18, 18)'; }));
       await axe('aspecto en oscuro'); await p.keyboard.press('Escape'); es('Escape cierra primero el panel', await p.evaluate(() => L.ventana.open));
-      const [baja] = await Promise.all([p.waitForEvent('download'), p.locator('.lec-bajar').click()]);
+      const [baja] = await Promise.all([p.waitForEvent('download'), bajar()]);
       es('EPUB: se descarga entero', fs.statSync(await baja.path()).size === fs.statSync(path.join(RAIZ, EPUB)).size);
     },
     async enlaces() {

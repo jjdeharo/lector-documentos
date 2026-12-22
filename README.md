@@ -61,7 +61,7 @@ lector.abrir({ archivo: 'libros/mi-libro.epub', titulo: 'Mi libro' });
 | `modo` | `'libro'` | `'libro'` o `'seguida'`, la primera vez |
 | `imagenesEnColor` | `true` | En la página oscura, dejar las imágenes con su color |
 | `rueda` | `'pasa'` | En el modo libro, la rueda del ratón `'pasa'` la página o la `'amplia'` |
-| `botones` | todos | `{ indice, buscar, aspecto, descargar, ampliar }`, con `false` en los que no se quieran |
+| `botones` | todos | `{ indice, info, buscar, aspecto, descargar, ampliar }`, con `false` en los que no se quieran |
 | `volver` | ninguno | `{ texto, titulo, alPulsar }`: un botón propio al principio de la barra |
 | `buscador` | palabras y frases, sin distinguir tildes | Tu forma de buscar: `(consulta) => (texto) => [[desde, hasta], …]`, o `null` si no hay nada que buscar |
 | `recordar` | `false` | Guardar en el navegador por dónde se va: `true` o el nombre con que se guarda. Se borra a los 13 meses |
@@ -80,6 +80,8 @@ lector.abrir({ archivo: 'libros/mi-libro.epub', titulo: 'Mi libro' });
 | `archivo` | Una dirección, un `File` o `Blob`, o un `ArrayBuffer`. Lo único obligatorio |
 | `tipo` | `'pdf'` o `'epub'`. Si falta, se mira la extensión y, si no la hay, el propio archivo |
 | `titulo`, `lengua`, `nombre` | El título, la lengua del documento y el nombre con que se descarga |
+| `autoria`, `fecha`, `licencia` | Para el botón de información, que además dice el formato, las páginas y el tamaño. `licencia`: un texto o `{ texto, url }`. En un EPUB, si falta la autoría, la que diga el archivo |
+| `enlace` | La dirección que abre este documento en tu web: la información ofrece copiarla |
 | `id` | Con qué nombre se recuerda (si falta, la dirección) |
 | `estado` | Dónde se quedó: el `estado` que dio `alCambiar`, tal cual. Para quien prefiera guardarlo por su cuenta |
 | `destino` | Dónde se abre, por delante de `estado`: en un PDF, el número de página; en un EPUB, `'40%'`, el número de capítulo (o de página, si se dan `paginas`), o la posición `'capítulo.letra'` |
